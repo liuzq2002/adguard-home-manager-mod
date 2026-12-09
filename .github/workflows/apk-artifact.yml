@@ -86,5 +86,12 @@ jobs:
               --notes "自动构建产物，不是正式版本；每次 push 覆盖更新。"
           fi
           gh release upload "$TAG" out/*.apk --clobber
+          # 只保留最新一个 APK，避免列表堆满旧包
+          LATEST="$(basename "$(ls out/*.apk | head -n 1)")"
+          for name in $(gh release view "$TAG" --json assets --jq '.assets[].name'); do
+            if [ "$name" != "$LATEST" ]; then
+              gh release delete-asset "$TAG" "$name" -y >/dev/null 2>&1 || true
+            fi
+          done
           gh release edit "$TAG" --prerelease \
             --notes "自动构建产物，不是正式版本。最新：$(ls out) / ${GITHUB_SHA:0:7}" 

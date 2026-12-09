@@ -1,3 +1,43 @@
+                "getSystemWallpaper" -> Thread {
+                    val out = File(cacheDir, "system_wallpaper.png")
+                    // 1) 普通应用能拿到的路径（部分系统允许）
+                    var ok = try {
+                        val wm = WallpaperManager.getInstance(applicationContext)
+                        val drawable = wm.drawable
+                        if (drawable != null) {
+                            val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
+                                drawable.bitmap
+                            } else {
+                                val w = drawable.intrinsicWidth.coerceAtLeast(1)
+                                val h = drawable.intrinsicHeight.coerceAtLeast(1)
+                                val created = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                                val canvas = Canvas(created)
+                                drawable.setBounds(0, 0, w, h)
+                                drawable.draw(canvas)
+                                created
+                            }
+                            FileOutputStream(out).use {
+                                bitmap.compress(Bitmap.CompressFormat.PNG, 92, it)
+                            }
+                            true
+                        } else {
+                            false
+                        }
+                    } catch (t: Throwable) {
+                        false
+                    }
+
+                    // 2) 拿不到就走 root，直接复制系统壁纸文件
+                    if (!ok) ok = copySystemWallpaperWithRoot(out)
+
+                    runOnUiThread {
+                        if (ok) {
+                            result.success(out.absolutePath)
+                        } else {
+                            result.error("WALLPAPER_FAILED", "no readable wallpaper", null)
+                        }
+                    }
+                }.start()
 package com.liuzq2002.adguard_home_manager
 
 import android.app.LocaleManager
@@ -248,4 +288,34 @@ class MainActivity: FlutterActivity() {
             LocaleList.forLanguageTags(tag)
         }
     }
+
+    /// 用 root 直接读取系统壁纸文件并转成 PNG。
+    /// MIUI/HyperOS 上普通应用拿不到 WallpaperManager，但文件本身一直存在。
+    private fun copySystemWallpaperWithRoot(out: File): Boolean {
+        val candidates = listOf(
+            "/data/system/users/0/wallpaper_orig",
+            "/data/system/users/0/wallpaper",
+            "/data/data/com.android.systemui/files/wallpaper",
+        )
+        for (src in candidates) {
+            try {
+                out.delete()
+                val cmd = "cat '" + src + "' > '" + out.absolutePath +
+                    "' && chmod 644 '" + out.absolutePath + "'"
+                val p = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+                p.waitFor()
+                if (!out.exists() || out.length() < 1024) continue
+                val bmp = android.graphics.BitmapFactory.decodeFile(out.absolutePath)
+                    ?: continue
+                FileOutputStream(out).use {
+                    bmp.compress(Bitmap.CompressFormat.PNG, 92, it)
+                }
+                return out.length() > 1024
+            } catch (_: Throwable) {
+                // 换下一个候选路径
+            }
+        }
+        return false
+    }
+
 }
