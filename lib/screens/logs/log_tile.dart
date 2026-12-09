@@ -116,17 +116,33 @@ class LogTile extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('状态: ${filter['label']}'),
-                  if (ruleHint.isNotEmpty) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      '命中规则: $ruleHint',
-                      style: const TextStyle(
-                        fontFamily: 'monospace',
-                        fontSize: 12.5,
-                      ),
+                  _DetailRow(label: '类型', value: badgeLabel),
+                  _DetailRow(label: '状态', value: '${filter['label']}'),
+                  _DetailRow(
+                    label: '时间',
+                    value: convertTimestampLocalTimezone(
+                      log.time,
+                      'yyyy-MM-dd HH:mm:ss',
                     ),
-                  ],
+                  ),
+                  _DetailRow(label: '客户端', value: log.client),
+                  if (log.clientProto != null && log.clientProto!.isNotEmpty)
+                    _DetailRow(label: '协议', value: log.clientProto!),
+                  if (elapsedText != null)
+                    _DetailRow(label: '耗时', value: elapsedText),
+                  if (ruleHint.isNotEmpty)
+                    _DetailRow(label: '命中规则', value: ruleHint, mono: true),
+                  if (log.upstream != null && log.upstream!.isNotEmpty)
+                    _DetailRow(label: '上游', value: log.upstream!),
+                  if (log.destination != null && log.destination!.isNotEmpty)
+                    _DetailRow(label: '目标地址', value: log.destination!),
+                  if (log.answer.isNotEmpty)
+                    _DetailRow(
+                      label: '应答',
+                      value:
+                          '${log.answer.length} 条 · ${log.answer.first.type} ${log.answer.first.value}',
+                      mono: true,
+                    ),
                 ],
               ),
               actions: [
@@ -263,6 +279,51 @@ class LogTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _DetailRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final bool mono;
+
+  const _DetailRow({
+    required this.label,
+    required this.value,
+    this.mono = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 64,
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontFamily: mono ? 'monospace' : null,
+                color: colorScheme.onSurface,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

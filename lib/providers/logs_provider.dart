@@ -92,7 +92,12 @@ class LogsProvider with ChangeNotifier {
       notifyListeners();
     }
 
-    final resStatus = responseStatus ?? _selectedResultStatus;
+    final rawStatus = responseStatus ?? _selectedResultStatus;
+    // SNI 过滤是本地筛的，接口只支持 all / blocked / processed 等
+    final resStatus =
+        (rawStatus == 'sni_blocked' || rawStatus == 'sni_processed')
+            ? 'all'
+            : rawStatus;
     final search = searchText ?? _searchText;
 
     final result = await _serversProvider!.apiClient2!.getLogs(

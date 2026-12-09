@@ -82,7 +82,17 @@ class _LogsState extends State<Logs> {
     final logsProvider = Provider.of<LogsProvider>(context);
     final l10n = AppLocalizations.of(context)!;
     final colorScheme = Theme.of(context).colorScheme;
-    final items = logsProvider.logsData?.data ?? const [];
+    final rawItems = logsProvider.logsData?.data ?? const [];
+    final statusFilter = logsProvider.appliedFilters.selectedResultStatus;
+    final items = switch (statusFilter) {
+      'sni_blocked' => rawItems
+          .where((l) => l.reason == 'FilteredSNI')
+          .toList(growable: false),
+      'sni_processed' => rawItems
+          .where((l) => l.reason == 'NotFilteredSNI')
+          .toList(growable: false),
+      _ => rawItems,
+    };
 
     return Scaffold(
       appBar: AppBar(
@@ -119,6 +129,8 @@ class _LogsState extends State<Logs> {
                   MapEntry('all', '全部'),
                   MapEntry('blocked', '已拦截'),
                   MapEntry('processed', '已放行'),
+                  MapEntry('sni_blocked', '已拦截（SNI）'),
+                  MapEntry('sni_processed', '已处理（SNI）'),
                 ])
                   Padding(
                     padding: const EdgeInsets.only(right: 8),

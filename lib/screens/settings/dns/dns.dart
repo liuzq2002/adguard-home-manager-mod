@@ -402,6 +402,43 @@ class _DnsSettingsState extends State<DnsSettings> {
                         },
                       ),
                     ),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            _blockingMode == 'strong'
+                                ? Icons.security_rounded
+                                : Icons.shield_outlined,
+                            size: 15,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .onSurfaceVariant
+                                .withValues(alpha: 0.9),
+                          ),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              _blockingMode == 'strong'
+                                  ? (isZh
+                                      ? '命中规则时直接返回 REFUSED 拒绝连接，并按 SNI 重置已建立的 TLS 连接；拦截更彻底，个别 App 会提示网络错误。'
+                                      : 'Matched queries get REFUSED and established TLS connections are reset by SNI. Stronger blocking, some apps may show network errors.')
+                                  : (isZh
+                                      ? '命中规则时返回 0.0.0.0 / ::，客户端把它当作正常应答；兼容性最好，但部分 App 会重试或改走其它解析。'
+                                      : 'Matched queries get 0.0.0.0 / ::, treated as normal answers by clients. Best compatibility, but some apps retry or fall back.'),
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                height: 1.35,
+                                color: Theme.of(context)
+                                    .colorScheme
+                                    .onSurfaceVariant,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                     CustomSwitchListTile(
                       value: _optimisticCache,
                       onChanged: (v) {
