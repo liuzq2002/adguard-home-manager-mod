@@ -10,14 +10,22 @@ class WallpaperService {
   static const MethodChannel _channel =
       MethodChannel('com.jgeek00.adguard_home_manager/wallpaper');
 
+  /// 最近一次读取系统壁纸失败的原因（来自原生侧诊断）
+  static String? lastError;
+
   /// 读取桌面壁纸，返回本地缓存图片路径；失败返回 null。
   static Future<String?> loadSystemWallpaper() async {
+    lastError = null;
     try {
       final path = await _channel.invokeMethod<String>('getSystemWallpaper');
       if (path == null || path.isEmpty) return null;
       if (!File(path).existsSync()) return null;
       return path;
-    } catch (_) {
+    } on PlatformException catch (e) {
+      lastError = e.message;
+      return null;
+    } catch (e) {
+      lastError = e.toString();
       return null;
     }
   }

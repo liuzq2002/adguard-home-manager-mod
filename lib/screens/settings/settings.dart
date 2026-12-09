@@ -292,8 +292,8 @@ class _SettingsWidgetState extends State<Settings> {
         appConfigProvider: appConfigProvider,
         label: choice == 'system'
             ? (isZh
-                ? '系统限制：读不到桌面壁纸，请改用「从相册选择图片」'
-                : 'System blocks wallpaper access; pick an image instead')
+                ? '读不到桌面壁纸：${WallpaperService.lastError ?? '未知原因'}'
+                : 'Wallpaper read failed: ${WallpaperService.lastError ?? 'unknown'}')
             : (isZh ? '没有取到可用图片' : 'No usable image'),
         color: Colors.red,
       );

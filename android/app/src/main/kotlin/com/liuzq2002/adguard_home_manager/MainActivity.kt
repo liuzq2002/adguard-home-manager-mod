@@ -116,7 +116,8 @@ class MainActivity: FlutterActivity() {
                         } else {
                             result.error(
                                 "WALLPAPER_FAILED",
-                                "root read failed (su denied or unknown path)",
+                                if (lastWallpaperError.isEmpty()) "root read failed"
+                                else lastWallpaperError,
                                 null,
                             )
                         }
@@ -265,33 +266,43 @@ class MainActivity: FlutterActivity() {
 
     /// 用 root 直接读取系统壁纸文件并转成 PNG。
     /// MIUI/HyperOS 上普通应用拿不到 WallpaperManager，但壁纸文件一直在。
+    /// 同时把尝试过程写进 [lastWallpaperError]，方便定位失败原因。
+    private var lastWallpaperError: String = ""
+
     private fun copySystemWallpaperWithRoot(out: File): Boolean {
         val candidates = listOf(
-            // MIUI / HyperOS 主题壁纸
             "/data/system/theme/wallpaper",
             "/data/system/theme_magic/wallpaper",
-            // AOSP / 多数 ROM
             "/data/system/users/0/wallpaper_orig",
             "/data/system/users/0/wallpaper",
         )
+        val diag = StringBuilder()
         for (src in candidates) {
             try {
                 out.delete()
                 val cmd = "cat '" + src + "' > '" + out.absolutePath +
                     "' && chmod 644 '" + out.absolutePath + "'"
                 val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
-                proc.waitFor()
-                if (!out.exists() || out.length() < 1024) continue
+                val code = proc.waitFor()
+                val size = if (out.exists()) out.length() else 0L
+                diag.append(src).append(": exit=").append(code)
+                    .append(" size=").append(size).append("; ")
+                if (code != 0 || size < 1024) continue
                 val bmp = android.graphics.BitmapFactory.decodeFile(out.absolutePath)
-                    ?: continue
+                if (bmp == null) {
+                    diag.append("decode=fail; ")
+                    continue
+                }
                 FileOutputStream(out).use {
                     bmp.compress(Bitmap.CompressFormat.PNG, 92, it)
                 }
-                if (out.length() > 1024) return true
-            } catch (_: Throwable) {
-                // 换下一个候选路径
+                lastWallpaperError = diag.toString()
+                return out.length() > 1024
+            } catch (t: Throwable) {
+                diag.append(src).append(": ").append(t.message).append("; ")
             }
         }
+        lastWallpaperError = diag.toString()
         return false
     }
 }

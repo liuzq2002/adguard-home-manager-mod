@@ -19,6 +19,7 @@ class _LayoutState extends State<Layout> {
   PageController? _pageController;
   int _index = 0;
   int _screenCount = 0;
+  bool _scrolling = false;
 
   @override
   void dispose() {
@@ -95,7 +96,16 @@ class _LayoutState extends State<Layout> {
           data: mediaQuery.copyWith(
             padding: mediaQuery.padding.copyWith(bottom: bottomInset),
           ),
-          child: PageView(
+          child: NotificationListener<ScrollNotification>(
+            onNotification: (notification) {
+              if (notification is ScrollStartNotification) {
+                if (!_scrolling) setState(() => _scrolling = true);
+              } else if (notification is ScrollEndNotification) {
+                if (_scrolling) setState(() => _scrolling = false);
+              }
+              return false;
+            },
+            child: PageView(
             controller: _pageController,
             // 贴手的原生手感：clamping + 页面吸附
             physics: const PageScrollPhysics(
@@ -111,9 +121,11 @@ class _LayoutState extends State<Layout> {
                 RepaintBoundary(child: screen.child),
             ],
           ),
+          ),
         ),
         bottomNavigationBar: RepaintBoundary(
           child: GlassNavBar(
+          enableBlur: !_scrolling,
           items: [
             for (final entry in screens.asMap().entries)
               GlassNavItem(

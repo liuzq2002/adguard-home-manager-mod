@@ -11,6 +11,7 @@ class FrostedSurface extends StatelessWidget {
   final double blur;
   final double opacity;
   final double radius;
+  final bool enabled;
 
   const FrostedSurface({
     super.key,
@@ -18,11 +19,25 @@ class FrostedSurface extends StatelessWidget {
     this.blur = 16,
     this.opacity = 0.78,
     this.radius = 22,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+
+    if (!enabled) {
+      return DecoratedBox(
+        decoration: BoxDecoration(
+          color: colorScheme.surface.withValues(alpha: opacity + 0.1),
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(
+            color: colorScheme.outlineVariant.withValues(alpha: 0.35),
+          ),
+        ),
+        child: child,
+      );
+    }
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),

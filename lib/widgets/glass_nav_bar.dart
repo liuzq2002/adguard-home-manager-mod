@@ -24,8 +24,9 @@ class GlassNavItem {
 /// - 系统开启「减少动态效果」时退回纯色，彻底不做模糊。
 class GlassNavBar extends StatelessWidget {
   final List<GlassNavItem> items;
+  final bool enableBlur;
 
-  const GlassNavBar({super.key, required this.items});
+  const GlassNavBar({super.key, required this.items, this.enableBlur = true});
 
   static const double height = 64;
   static const double margin = 12;
@@ -42,6 +43,7 @@ class GlassNavBar extends StatelessWidget {
           radius: 22,
           blur: 14,
           opacity: 0.78,
+          enabled: enableBlur,
           child: SizedBox(
             height: height,
             child: Row(
