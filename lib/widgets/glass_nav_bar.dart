@@ -162,7 +162,7 @@ class _GlassEdgePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.center,
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.20 : 0.85),
+          Colors.white.withValues(alpha: dark ? 0.28 : 0.95),
           Colors.white.withValues(alpha: 0.0),
         ],
       ).createShader(rect.outerRect);
@@ -194,8 +194,8 @@ class _GlassEdgePainter extends CustomPainter {
         end: Alignment.bottomRight,
         stops: const [0.0, 0.42, 0.52, 1.0],
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.05 : 0.22),
-          Colors.white.withValues(alpha: dark ? 0.02 : 0.10),
+          Colors.white.withValues(alpha: dark ? 0.10 : 0.30),
+          Colors.white.withValues(alpha: dark ? 0.04 : 0.14),
           Colors.white.withValues(alpha: 0.0),
           Colors.white.withValues(alpha: dark ? 0.03 : 0.06),
         ],
@@ -279,7 +279,7 @@ class _GlassLayerState extends State<_GlassLayer>
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -287,12 +287,12 @@ class _GlassLayerState extends State<_GlassLayer>
                 end: Alignment.bottomCenter,
                 colors: dark
                     ? [
-                        colorScheme.surface.withValues(alpha: 0.66),
-                        colorScheme.surface.withValues(alpha: 0.44),
+                        colorScheme.surface.withValues(alpha: 0.46),
+                        colorScheme.surface.withValues(alpha: 0.28),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.58),
-                        Colors.white.withValues(alpha: 0.38),
+                        Colors.white.withValues(alpha: 0.40),
+                        Colors.white.withValues(alpha: 0.22),
                       ],
               ),
             ),
