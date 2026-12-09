@@ -43,7 +43,29 @@ class Layout extends StatelessWidget {
 
     return OverlayStyle(
       child: Scaffold(
-        body: screens[currentIndex].child,
+        body: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 220),
+          switchInCurve: Curves.easeOutCubic,
+          switchOutCurve: Curves.easeInCubic,
+          transitionBuilder: (child, animation) {
+            final offset = Tween<Offset>(
+              begin: const Offset(0, 0.02),
+              end: Offset.zero,
+            ).animate(animation);
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(position: offset, child: child),
+            );
+          },
+          layoutBuilder: (current, previous) => Stack(
+            fit: StackFit.expand,
+            children: [...previous, if (current != null) current],
+          ),
+          child: KeyedSubtree(
+            key: ValueKey<int>(currentIndex),
+            child: screens[currentIndex].child,
+          ),
+        ),
         bottomNavigationBar: MiuixNavigationBar(
           children: screens
               .asMap()

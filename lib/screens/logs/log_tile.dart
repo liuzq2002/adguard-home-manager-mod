@@ -14,6 +14,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/functions/get_filtered_status.dart';
 import 'package:adguard_home_manager/models/logs.dart';
 import 'package:adguard_home_manager/functions/format_time.dart';
+import 'package:adguard_home_manager/widgets/frosted_surface.dart';
 
 class LogTile extends StatelessWidget {
   final Log log;
@@ -105,75 +106,131 @@ class LogTile extends StatelessWidget {
         options: (_) => menuOptions,
         onTap: (_) {
           if (domain == null) return;
-          showDialog(
+          showGeneralDialog(
             context: context,
-            builder: (ctx) => AlertDialog(
-              title: Text(
-                domain,
-                style: const TextStyle(fontSize: 16),
-              ),
-              content: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _DetailRow(label: '类型', value: badgeLabel),
-                  _DetailRow(label: '状态', value: '${filter['label']}'),
-                  _DetailRow(
-                    label: '时间',
-                    value: convertTimestampLocalTimezone(
-                      log.time,
-                      'yyyy-MM-dd HH:mm:ss',
+            barrierDismissible: true,
+            barrierLabel: 'log-detail',
+            barrierColor: Colors.black.withValues(alpha: 0.32),
+            transitionDuration: const Duration(milliseconds: 220),
+            pageBuilder: (dialogContext, _, __) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: FrostedSurface(
+                    radius: 24,
+                    child: Material(
+                      color: Colors.transparent,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              domain,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _DetailRow(label: '类型', value: badgeLabel),
+                            _DetailRow(label: '状态', value: '${filter['label']}'),
+                            _DetailRow(
+                              label: '时间',
+                              value: convertTimestampLocalTimezone(
+                                log.time,
+                                'yyyy-MM-dd HH:mm:ss',
+                              ),
+                            ),
+                            _DetailRow(label: '客户端', value: log.client),
+                            if (log.clientProto != null &&
+                                log.clientProto!.isNotEmpty)
+                              _DetailRow(label: '协议', value: log.clientProto!),
+                            if (elapsedText != null)
+                              _DetailRow(label: '耗时', value: elapsedText),
+                            if (ruleHint.isNotEmpty)
+                              _DetailRow(
+                                label: '命中规则',
+                                value: ruleHint,
+                                mono: true,
+                              ),
+                            if (log.upstream != null &&
+                                log.upstream!.isNotEmpty)
+                              _DetailRow(label: '上游', value: log.upstream!),
+                            if (log.destination != null &&
+                                log.destination!.isNotEmpty)
+                              _DetailRow(
+                                label: '目标地址',
+                                value: log.destination!,
+                              ),
+                            if (log.answer.isNotEmpty)
+                              _DetailRow(
+                                label: '应答',
+                                value:
+                                    '${log.answer.length} 条 · ${log.answer.first.type} ${log.answer.first.value}',
+                                mono: true,
+                              ),
+                            const SizedBox(height: 6),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.end,
+                              children: [
+                                TextButton(
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext);
+                                    copyToClipboard(
+                                      value: domain,
+                                      successMessage: l10n.copiedClipboard,
+                                    );
+                                  },
+                                  child: Text(l10n.copyClipboard),
+                                ),
+                                const SizedBox(width: 4),
+                                FilledButton.icon(
+                                  onPressed: () {
+                                    Navigator.pop(dialogContext);
+                                    blockUnblock(
+                                      domain: domain,
+                                      newStatus:
+                                          domainBlocked ? 'unblock' : 'block',
+                                    );
+                                  },
+                                  icon: Icon(
+                                    domainBlocked
+                                        ? Icons.check_rounded
+                                        : Icons.block_rounded,
+                                    size: 18,
+                                  ),
+                                  label: Text(
+                                    domainBlocked
+                                        ? l10n.unblockDomain
+                                        : l10n.blockDomain,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
-                  _DetailRow(label: '客户端', value: log.client),
-                  if (log.clientProto != null && log.clientProto!.isNotEmpty)
-                    _DetailRow(label: '协议', value: log.clientProto!),
-                  if (elapsedText != null)
-                    _DetailRow(label: '耗时', value: elapsedText),
-                  if (ruleHint.isNotEmpty)
-                    _DetailRow(label: '命中规则', value: ruleHint, mono: true),
-                  if (log.upstream != null && log.upstream!.isNotEmpty)
-                    _DetailRow(label: '上游', value: log.upstream!),
-                  if (log.destination != null && log.destination!.isNotEmpty)
-                    _DetailRow(label: '目标地址', value: log.destination!),
-                  if (log.answer.isNotEmpty)
-                    _DetailRow(
-                      label: '应答',
-                      value:
-                          '${log.answer.length} 条 · ${log.answer.first.type} ${log.answer.first.value}',
-                      mono: true,
-                    ),
-                ],
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    copyToClipboard(
-                      value: domain,
-                      successMessage: l10n.copiedClipboard,
-                    );
-                  },
-                  child: Text(l10n.copyClipboard),
                 ),
-                FilledButton.icon(
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    blockUnblock(
-                      domain: domain,
-                      newStatus: domainBlocked ? 'unblock' : 'block',
-                    );
-                  },
-                  icon: Icon(
-                    domainBlocked ? Icons.check_rounded : Icons.block_rounded,
-                    size: 18,
-                  ),
-                  label: Text(
-                    domainBlocked ? l10n.unblockDomain : l10n.blockDomain,
-                  ),
+              );
+            },
+            transitionBuilder: (context, animation, _, child) {
+              final curved = CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeOutCubic,
+                reverseCurve: Curves.easeInCubic,
+              );
+              return FadeTransition(
+                opacity: curved,
+                child: ScaleTransition(
+                  scale: Tween<double>(begin: 0.96, end: 1).animate(curved),
+                  child: child,
                 ),
-              ],
-            ),
+              );
+            },
           );
         },
         child: Padding(

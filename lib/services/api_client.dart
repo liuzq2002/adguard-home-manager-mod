@@ -212,31 +212,48 @@ class ApiClientV2 {
     return ApiResponse(successful: result.successful);
   }
 
+  /// 核心的 /filtering/refresh 是「一次只能跑一个」的长任务：
+  /// 所有列表共用同一把锁，并发调用第二个必定 500（already running），
+  /// 而 12 万条规则的刷新也远超默认 10 秒超时。
+  /// 因此这里改成串行 + 长超时 + 遇到 already running 时退避重试。
   Future<ApiResponse> updateLists() async {
-    final results = await Future.wait([
-      HttpRequestClient.post(
+    var totalUpdated = 0;
+    var anySucceeded = false;
+
+    for (final whitelist in const [true, false]) {
+      var response = await HttpRequestClient.post(
         urlPath: '/filtering/refresh',
         server: server,
-        body: {'whitelist': true},
-      ),
-      HttpRequestClient.post(
-        urlPath: '/filtering/refresh',
-        server: server,
-        body: {'whitelist': false},
-      ),
-    ]);
-    if (results.every((e) => e.successful && e.body != null)) {
-      try {
-        return ApiResponse(successful: true, content: {
-          'updated': jsonDecode(results[0].body!)['updated'] +
-              jsonDecode(results[1].body!)['updated'],
-        });
-      } catch (_) {
-        return const ApiResponse(successful: false);
+        body: {'whitelist': whitelist},
+        timeout: 300,
+      );
+
+      for (var attempt = 0; attempt < 2 && !response.successful; attempt++) {
+        if (response.statusCode != 500) break;
+        await Future<void>.delayed(const Duration(seconds: 3));
+        response = await HttpRequestClient.post(
+          urlPath: '/filtering/refresh',
+          server: server,
+          body: {'whitelist': whitelist},
+          timeout: 300,
+        );
       }
-    } else {
-      return const ApiResponse(successful: false);
+
+      if (response.successful && response.body != null) {
+        try {
+          final decoded = jsonDecode(response.body!);
+          final updated = decoded['updated'];
+          if (updated is num) totalUpdated += updated.toInt();
+          anySucceeded = true;
+        } catch (_) {
+          // 返回体不是预期 JSON，但仍然算刷新成功
+          anySucceeded = true;
+        }
+      }
     }
+
+    if (!anySucceeded) return const ApiResponse(successful: false);
+    return ApiResponse(successful: true, content: {'updated': totalUpdated});
   }
 
   Future<ApiResponse> requestChangeUpdateFrequency({
