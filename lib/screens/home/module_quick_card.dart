@@ -12,11 +12,10 @@ import 'package:adguard_home_manager/models/logs.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
-import 'package:adguard_home_manager/screens/settings/module/app_allowlist_modal.dart';
 import 'package:adguard_home_manager/services/module_config_service.dart';
 
 /// 极简内嵌式模块快捷操作区（内嵌于首页顶部保护主卡片中）：
-/// - 常态下仅展示一行 3 个高频操作按钮（误杀排错、分应用开关、网络刷新），零视觉噪音；
+/// - 常态下仅展示一行 2 个高频操作按钮（误杀排错、网络刷新），零视觉噪音；
 /// - 仅当检测到核心未运行或 DNS/SNI 转发异常时，才在按钮上方显示一行异常修复提示。
 class ModuleQuickActions extends StatefulWidget {
   const ModuleQuickActions({super.key});
@@ -84,19 +83,6 @@ class _ModuleQuickActionsState extends State<ModuleQuickActions> {
     );
   }
 
-  Future<void> _openAppAllowlist() async {
-    HapticFeedback.lightImpact();
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => const AppAllowlistModal(),
-    );
-    if (mounted) {
-      _loadDiagnostics();
-    }
-  }
 
   Future<void> _openFalsePositiveAssistant() async {
     HapticFeedback.lightImpact();
@@ -184,14 +170,6 @@ class _ModuleQuickActionsState extends State<ModuleQuickActions> {
                 icon: Icons.troubleshoot_rounded,
                 label: '误杀排错',
                 onTap: _openFalsePositiveAssistant,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: _QuickActionButton(
-                icon: Icons.apps_rounded,
-                label: '分应用开关',
-                onTap: _openAppAllowlist,
               ),
             ),
             const SizedBox(width: 8),

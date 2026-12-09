@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/screens/settings/dns/dns.dart';
-import 'package:adguard_home_manager/screens/settings/module/app_allowlist_modal.dart';
 import 'package:adguard_home_manager/widgets/section_label.dart';
 import 'package:adguard_home_manager/widgets/custom_list_tile.dart';
 import 'package:adguard_home_manager/functions/snackbar.dart';
@@ -222,19 +221,6 @@ class _SettingsWidgetState extends State<Settings> {
     );
   }
 
-  Future<void> _openAppAllowlist() async {
-    await showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => const AppAllowlistModal(),
-    );
-    if (mounted) {
-      _loadDiagnostics(forceRefresh: true);
-    }
-  }
-
   Future<void> _showProxyUrlModal(bool isZh) async {
     final editController = TextEditingController(text: _proxyUrlController.text);
     final result = await showDialog<String>(
@@ -441,7 +427,6 @@ class _SettingsWidgetState extends State<Settings> {
     final appConfigProvider = Provider.of<AppConfigProvider>(context);
     final l10n = AppLocalizations.of(context)!;
     final isZh = Localizations.localeOf(context).languageCode.startsWith('zh');
-    final allowlistCount = (_diag['allowlistCount'] as int?) ?? 0;
 
     return Scaffold(
       appBar: AppBar(
@@ -457,19 +442,6 @@ class _SettingsWidgetState extends State<Settings> {
             subtitle:
                 _buildDiagSummary(appConfigProvider.moduleHttpAddress, isZh),
             onTap: () => _showLogsAndDiagModal(isZh),
-            trailing: const Icon(Icons.chevron_right_rounded),
-          ),
-          CustomListTile(
-            icon: Icons.apps_rounded,
-            title: isZh ? '分应用开关（应用白名单）' : 'Per-App Bypass (Allowlist)',
-            subtitle: isZh
-                ? (allowlistCount > 0
-                    ? '已放行 $allowlistCount 个应用不走去广告过滤'
-                    : '指定部分应用直接放行、不经过去广告过滤')
-                : (allowlistCount > 0
-                    ? '$allowlistCount apps bypassed'
-                    : 'Bypass ad filtering for selected apps'),
-            onTap: _openAppAllowlist,
             trailing: const Icon(Icons.chevron_right_rounded),
           ),
           CustomListTile(
