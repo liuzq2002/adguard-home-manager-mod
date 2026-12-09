@@ -118,8 +118,6 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
     final unit = stats.timeUnits == 'days' ? '天' : '小时';
     final totalQueries = intFormat(stats.numDnsQueries, locale);
     final totalBlocked = intFormat(stats.numBlockedFiltering, locale);
-    final signature =
-        '${queries.length}-${stats.numDnsQueries}-${stats.numBlockedFiltering}-${queries.isEmpty ? 0 : queries.last}';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -163,29 +161,25 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
                 ],
               ),
               const SizedBox(height: 14),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: hasData
-                    ? StatsTrendChart(
-                        key: ValueKey(signature),
-                        queries: queries,
-                        blocked: blocked,
-                        queriesColor: _queriesColor,
-                        blockedColor: _blockedColor,
-                      )
-                    : Container(
-                        key: const ValueKey('empty'),
-                        height: 132,
-                        alignment: Alignment.center,
-                        child: Text(
-                          '服务器暂未返回趋势数据',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-              ),
+              if (hasData)
+                StatsTrendChart(
+                  queries: queries,
+                  blocked: blocked,
+                  queriesColor: _queriesColor,
+                  blockedColor: _blockedColor,
+                )
+              else
+                Container(
+                  height: 132,
+                  alignment: Alignment.center,
+                  child: Text(
+                    '服务器暂未返回趋势数据',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 10),
               Row(
                 children: [

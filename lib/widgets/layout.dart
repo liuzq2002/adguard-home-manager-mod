@@ -19,12 +19,10 @@ class _LayoutState extends State<Layout> {
   PageController? _pageController;
   int _index = 0;
   int _screenCount = 0;
-  final ValueNotifier<bool> _scrolling = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _pageController?.dispose();
-    _scrolling.dispose();
     super.dispose();
   }
 
@@ -103,16 +101,7 @@ class _LayoutState extends State<Layout> {
           data: mediaQuery.copyWith(
             padding: mediaQuery.padding.copyWith(bottom: bottomInset),
           ),
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (notification) {
-              if (notification is ScrollStartNotification) {
-                _scrolling.value = true;
-              } else if (notification is ScrollEndNotification) {
-                _scrolling.value = false;
-              }
-              return false;
-            },
-            child: PageView(
+          child: PageView(
             controller: _pageController,
             // 贴手的原生手感：clamping + 页面吸附
             physics: const PageScrollPhysics(
@@ -128,13 +117,9 @@ class _LayoutState extends State<Layout> {
                 RepaintBoundary(child: screen.child),
             ],
           ),
-          ),
         ),
         bottomNavigationBar: RepaintBoundary(
-          child: ValueListenableBuilder<bool>(
-            valueListenable: _scrolling,
-            builder: (context, scrolling, _) => GlassNavBar(
-          enableBlur: !scrolling,
+          child: GlassNavBar(
           items: [
             for (final entry in screens.asMap().entries)
               GlassNavItem(
@@ -144,7 +129,6 @@ class _LayoutState extends State<Layout> {
                 onTap: () => appConfigProvider.setSelectedScreen(entry.key),
               ),
           ],
-          ),
           ),
         ),
       ),

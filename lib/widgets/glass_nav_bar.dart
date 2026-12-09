@@ -26,9 +26,8 @@ class GlassNavItem {
 /// - 滑动页面时由外层关闭模糊，进一步省 GPU。
 class GlassNavBar extends StatelessWidget {
   final List<GlassNavItem> items;
-  final bool enableBlur;
 
-  const GlassNavBar({super.key, required this.items, this.enableBlur = true});
+  const GlassNavBar({super.key, required this.items});
 
   static const double height = 64;
   static const double margin = 12;
@@ -39,86 +38,67 @@ class GlassNavBar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
-    final glass = DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: dark
-              ? [
-                  colorScheme.surface.withValues(alpha: 0.66),
-                  colorScheme.surface.withValues(alpha: 0.44),
-                ]
-              : [
-                  Colors.white.withValues(alpha: 0.58),
-                  Colors.white.withValues(alpha: 0.38),
-                ],
-        ),
-        borderRadius: BorderRadius.circular(radius),
-      ),
-      child: SizedBox(
-        height: height,
-        child: Row(
-          children: [
-            for (final item in items)
-              Expanded(
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(18),
-                  onTap: item.onTap,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      // 选中态的柔和光晕，比整块胶囊更轻
-                      AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutCubic,
-                        width: 34,
-                        height: 26,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(13),
-                          gradient: item.selected
-                              ? RadialGradient(
-                                  colors: [
-                                    colorScheme.primary.withValues(alpha: 0.20),
-                                    colorScheme.primary.withValues(alpha: 0.0),
-                                  ],
-                                )
-                              : null,
-                        ),
-                        child: AnimatedScale(
-                          scale: item.selected ? 1.06 : 1.0,
-                          duration: const Duration(milliseconds: 200),
-                          curve: Curves.easeOutBack,
-                          child: Icon(
-                            item.icon,
-                            size: 21,
-                            color: item.selected
-                                ? colorScheme.primary
-                                : colorScheme.onSurfaceVariant,
-                          ),
-                        ),
+    final content = SizedBox(
+      height: height,
+      child: Row(
+        children: [
+          for (final item in items)
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: item.onTap,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      curve: Curves.easeOutCubic,
+                      width: 34,
+                      height: 26,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(13),
+                        gradient: item.selected
+                            ? RadialGradient(
+                                colors: [
+                                  colorScheme.primary.withValues(alpha: 0.20),
+                                  colorScheme.primary.withValues(alpha: 0.0),
+                                ],
+                              )
+                            : null,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        item.label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: item.selected
-                              ? FontWeight.w600
-                              : FontWeight.w400,
+                      child: AnimatedScale(
+                        scale: item.selected ? 1.06 : 1.0,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutBack,
+                        child: Icon(
+                          item.icon,
+                          size: 21,
                           color: item.selected
                               ? colorScheme.primary
                               : colorScheme.onSurfaceVariant,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: item.selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        color: item.selected
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
 
@@ -140,27 +120,13 @@ class GlassNavBar extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
+            // 玻璃层参数固定，选中项变化时 Flutter 直接复用这一层，不重算模糊
             child: Stack(
               children: [
-                if (enableBlur)
-                  Positioned.fill(
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                      child: const SizedBox.expand(),
-                    ),
-                  ),
-                glass,
-                // 玻璃厚度感：上缘高光 + 下缘内阴影
                 Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _GlassEdgePainter(
-                        radius: radius,
-                        dark: dark,
-                      ),
-                    ),
-                  ),
+                  child: _GlassLayer(dark: dark, radius: radius),
                 ),
+                content,
               ],
             ),
           ),
@@ -242,4 +208,46 @@ class _GlassEdgePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _GlassEdgePainter old) =>
       old.radius != radius || old.dark != dark;
+}
+
+/// 背景玻璃层：模糊 + 渐变 + 镜面高光。参数固定，选中变化时不重建。
+class _GlassLayer extends StatelessWidget {
+  final bool dark;
+  final double radius;
+
+  const _GlassLayer({required this.dark, required this.radius});
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: dark
+                    ? [
+                        colorScheme.surface.withValues(alpha: 0.66),
+                        colorScheme.surface.withValues(alpha: 0.44),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.58),
+                        Colors.white.withValues(alpha: 0.38),
+                      ],
+              ),
+            ),
+            child: CustomPaint(
+              painter: _GlassEdgePainter(radius: radius, dark: dark),
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
