@@ -139,8 +139,13 @@ class GlassNavBar extends StatelessWidget {
 class _GlassEdgePainter extends CustomPainter {
   final double radius;
   final bool dark;
+  final double progress;
 
-  _GlassEdgePainter({required this.radius, required this.dark});
+  _GlassEdgePainter({
+    required this.radius,
+    required this.dark,
+    required this.progress,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,7 +185,9 @@ class _GlassEdgePainter extends CustomPainter {
     // 斜向镜面高光：玻璃的关键观感，一次绘制零额外开销
     canvas.save();
     canvas.clipRRect(rect);
-    final specularRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    // 高光沿对角线缓慢扫过，形成“液体”流动感
+    final shift = (progress * 2 - 0.5);
+    final specularRect = Rect.fromLTWH(-size.width * shift, 0, size.width, size.height);
     final specular = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topLeft,
@@ -192,8 +199,10 @@ class _GlassEdgePainter extends CustomPainter {
           Colors.white.withValues(alpha: 0.0),
           Colors.white.withValues(alpha: dark ? 0.03 : 0.06),
         ],
-      ).createShader(specularRect);
-    canvas.drawRect(specularRect, specular);
+      ).createShader(
+        Rect.fromLTWH(0, 0, size.width, size.height),
+      );
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), specular);
     canvas.restore();
 
     // 整圈极淡描边，让边缘更“玻璃”
@@ -207,18 +216,38 @@ class _GlassEdgePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _GlassEdgePainter old) =>
-      old.radius != radius || old.dark != dark;
+      old.radius != radius || old.dark != dark || old.progress != progress;
 }
 
-/// 背景玻璃层：模糊 + 渐变 + 镜面高光。参数固定，选中变化时不重建。
-class _GlassLayer extends StatelessWidget {
+/// 背景玻璃层：模糊 + 渐变 + 缓慢流动的镜面高光（手写，无第三方组件）。
+/// 参数固定，选中变化时不重建；只有高光位置在动画。
+class _GlassLayer extends StatefulWidget {
   final bool dark;
   final double radius;
 
   const _GlassLayer({required this.dark, required this.radius});
 
   @override
+  State<_GlassLayer> createState() => _GlassLayerState();
+}
+
+class _GlassLayerState extends State<_GlassLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 9),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final dark = widget.dark;
+    final radius = widget.radius;
     final colorScheme = Theme.of(context).colorScheme;
     return RepaintBoundary(
       child: ClipRRect(
@@ -241,9 +270,16 @@ class _GlassLayer extends StatelessWidget {
                       ],
               ),
             ),
-            child: CustomPaint(
-              painter: _GlassEdgePainter(radius: radius, dark: dark),
-              child: const SizedBox.expand(),
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, _) => CustomPaint(
+                painter: _GlassEdgePainter(
+                  radius: radius,
+                  dark: dark,
+                  progress: _controller.value,
+                ),
+                child: const SizedBox.expand(),
+              ),
             ),
           ),
         ),

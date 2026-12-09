@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
-import 'package:image_picker/image_picker.dart';
 
 /// 壁纸来源：从相册选择，或读取系统桌面壁纸（原生侧转成 PNG 缓存文件）。
 class WallpaperService {
@@ -30,16 +29,19 @@ class WallpaperService {
     }
   }
 
-  /// 从相册选择一张图片，返回路径；取消或失败返回 null。
+  /// 从相册选择一张图片（系统 Intent，不依赖第三方包），返回缓存路径。
   static Future<String?> pickFromGallery() async {
+    lastError = null;
     try {
-      final file = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 2400,
-        imageQuality: 92,
-      );
-      return file?.path;
-    } catch (_) {
+      final path = await _channel.invokeMethod<String>('pickImage');
+      if (path == null || path.isEmpty) return null;
+      if (!File(path).existsSync()) return null;
+      return path;
+    } on PlatformException catch (e) {
+      lastError = e.message;
+      return null;
+    } catch (e) {
+      lastError = e.toString();
       return null;
     }
   }
