@@ -8,8 +8,42 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 
-class Layout extends StatelessWidget {
+class Layout extends StatefulWidget {
   const Layout({super.key});
+
+  @override
+  State<Layout> createState() => _LayoutState();
+}
+
+class _LayoutState extends State<Layout> {
+  PageController? _pageController;
+  int _index = 0;
+  int _screenCount = 0;
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  void _ensureController(int index) {
+    if (_pageController == null) {
+      _pageController = PageController(initialPage: index);
+      _index = index;
+      return;
+    }
+    if (_index != index) {
+      _index = index;
+      final controller = _pageController!;
+      if (controller.hasClients) {
+        controller.animateToPage(
+          index,
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+        );
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,9 +56,16 @@ class Layout extends StatelessWidget {
         ? screensServerConnected
         : screensSelectServer;
 
+    if (screens.length != _screenCount) {
+      _screenCount = screens.length;
+      _pageController?.dispose();
+      _pageController = null;
+    }
+
     final currentIndex = appConfigProvider.selectedScreen < screens.length
         ? appConfigProvider.selectedScreen
         : 0;
+    _ensureController(currentIndex);
 
     String translatedName(String key) {
       switch (key) {
@@ -54,28 +95,16 @@ class Layout extends StatelessWidget {
           data: mediaQuery.copyWith(
             padding: mediaQuery.padding.copyWith(bottom: bottomInset),
           ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final offset = Tween<Offset>(
-                begin: const Offset(0, 0.02),
-                end: Offset.zero,
-              ).animate(animation);
-              return FadeTransition(
-                opacity: animation,
-                child: SlideTransition(position: offset, child: child),
-              );
+          child: PageView(
+            controller: _pageController,
+            physics: const PageScrollPhysics(),
+            onPageChanged: (index) {
+              _index = index;
+              appConfigProvider.setSelectedScreen(index);
             },
-            layoutBuilder: (current, previous) => Stack(
-              fit: StackFit.expand,
-              children: [...previous, if (current != null) current],
-            ),
-            child: KeyedSubtree(
-              key: ValueKey<int>(currentIndex),
-              child: screens[currentIndex].child,
-            ),
+            children: [
+              for (final screen in screens) screen.child,
+            ],
           ),
         ),
         bottomNavigationBar: GlassNavBar(
@@ -85,7 +114,18 @@ class Layout extends StatelessWidget {
                 icon: entry.value.icon,
                 label: translatedName(entry.value.name),
                 selected: currentIndex == entry.key,
-                onTap: () => appConfigProvider.setSelectedScreen(entry.key),
+                onTap: () {
+                  appConfigProvider.setSelectedScreen(entry.key);
+                  _index = entry.key;
+                  final controller = _pageController;
+                  if (controller != null && controller.hasClients) {
+                    controller.animateToPage(
+                      entry.key,
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
+                },
               ),
           ],
         ),
