@@ -108,11 +108,18 @@ class MainActivity: FlutterActivity() {
                     }
 
                     // WallpaperManager 拿不到（MIUI/HyperOS 常见）就用 root 直接读系统壁纸文件
-                    if (!ok) ok = copySystemWallpaperWithRoot(out)
+                    var finalPath = out.absolutePath
+                    if (!ok) {
+                        val rootPath = copySystemWallpaperWithRoot(out)
+                        if (rootPath != null) {
+                            ok = true
+                            finalPath = rootPath
+                        }
+                    }
 
                     runOnUiThread {
                         if (ok) {
-                            result.success(out.absolutePath)
+                            result.success(finalPath)
                         } else {
                             result.error(
                                 "WALLPAPER_FAILED",
@@ -269,7 +276,12 @@ class MainActivity: FlutterActivity() {
     /// 同时把尝试过程写进 [lastWallpaperError]，方便定位失败原因。
     private var lastWallpaperError: String = ""
 
-    private fun copySystemWallpaperWithRoot(out: File): Boolean {
+    private fun copySystemWallpaperWithRoot(out: File): String? {
+        // 先试应用缓存目录；不行再退到外部私有目录（/sdcard/Android/data/<pkg>/files）
+        val targets = listOfNotNull(
+            out,
+            File(getExternalFilesDir(null) ?: cacheDir, "system_wallpaper.png"),
+        )
         val candidates = listOf(
             "/data/system/theme/wallpaper",
             "/data/system/theme_magic/wallpaper",
@@ -277,32 +289,34 @@ class MainActivity: FlutterActivity() {
             "/data/system/users/0/wallpaper",
         )
         val diag = StringBuilder()
-        for (src in candidates) {
-            try {
-                out.delete()
-                val cmd = "cat '" + src + "' > '" + out.absolutePath +
-                    "' && chmod 644 '" + out.absolutePath + "'"
-                val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
-                val code = proc.waitFor()
-                val size = if (out.exists()) out.length() else 0L
-                diag.append(src).append(": exit=").append(code)
-                    .append(" size=").append(size).append("; ")
-                if (code != 0 || size < 1024) continue
-                val bmp = android.graphics.BitmapFactory.decodeFile(out.absolutePath)
-                if (bmp == null) {
-                    diag.append("decode=fail; ")
-                    continue
+        for (target in targets) {
+            for (src in candidates) {
+                try {
+                    target.delete()
+                    val cmd = "cat '" + src + "' > '" + target.absolutePath +
+                        "' && chmod 644 '" + target.absolutePath + "'"
+                    val proc = Runtime.getRuntime().exec(arrayOf("su", "-c", cmd))
+                    val code = proc.waitFor()
+                    val size = if (target.exists()) target.length() else 0L
+                    diag.append(src).append(": exit=").append(code)
+                        .append(" size=").append(size).append("; ")
+                    if (code != 0 || size < 1024) continue
+                    val bmp = android.graphics.BitmapFactory.decodeFile(target.absolutePath)
+                    if (bmp == null) {
+                        diag.append("decode=fail; ")
+                        continue
+                    }
+                    FileOutputStream(target).use {
+                        bmp.compress(Bitmap.CompressFormat.PNG, 92, it)
+                    }
+                    lastWallpaperError = diag.toString()
+                    if (target.length() > 1024) return target.absolutePath
+                } catch (t: Throwable) {
+                    diag.append(src).append(": ").append(t.message).append("; ")
                 }
-                FileOutputStream(out).use {
-                    bmp.compress(Bitmap.CompressFormat.PNG, 92, it)
-                }
-                lastWallpaperError = diag.toString()
-                return out.length() > 1024
-            } catch (t: Throwable) {
-                diag.append(src).append(": ").append(t.message).append("; ")
             }
         }
         lastWallpaperError = diag.toString()
-        return false
+        return null
     }
 }
