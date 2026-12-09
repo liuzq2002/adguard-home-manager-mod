@@ -38,6 +38,7 @@ class _DnsSettingsState extends State<DnsSettings> {
   String _blockingMode = 'default';
   bool _optimisticCache = true;
   bool _disableIpv6 = false;
+  bool _stripEch = true;
   bool _enableDnssec = false;
   bool _enableEdns = false;
   bool _userModified = false;
@@ -82,6 +83,7 @@ class _DnsSettingsState extends State<DnsSettings> {
     _blockingMode = info.blockingMode == 'strong' ? 'strong' : 'default';
     _optimisticCache = info.cacheOptimistic ?? true;
     _disableIpv6 = info.disableIpv6;
+    _stripEch = info.stripEch ?? true;
     _enableDnssec = info.dnssecEnabled;
     _enableEdns = info.ednsCsEnabled;
   }
@@ -137,6 +139,7 @@ class _DnsSettingsState extends State<DnsSettings> {
       'edns_cs_enabled': _enableEdns,
       'dnssec_enabled': _enableDnssec,
       'disable_ipv6': _disableIpv6,
+      'strip_ech': _stripEch,
       'cache_optimistic': _optimisticCache,
       // 保留后端原有高级数值参数，无需用户在手机上手填
       if (info?.cacheSize != null) 'cache_size': info!.cacheSize,
@@ -424,6 +427,25 @@ class _DnsSettingsState extends State<DnsSettings> {
                       title: AppLocalizations.of(context)!.disableResolvingIpv6,
                       subtitle: AppLocalizations.of(context)!
                           .disableResolvingIpv6Description,
+                    ),
+                    CustomSwitchListTile(
+                      value: _stripEch,
+                      onChanged: (v) {
+                        setState(() {
+                          _userModified = true;
+                          _stripEch = v;
+                        });
+                        _saveAll(silent: true);
+                      },
+                      title: Text(
+                        isZh ? '剥离 ECH（隐藏 HTTPS 记录）' : 'Strip ECH',
+                      ),
+                      subtitle: Text(
+                        isZh
+                            ? '拦截走队列的 v6 查询时，HTTPS / SVCB 记录整条不返回，逼客户端退回明文 SNI'
+                            : 'Drop HTTPS / SVCB answers for queued v6 queries so clients fall back to plain SNI',
+                        style: const TextStyle(fontSize: 11.5),
+                      ),
                     ),
                     CustomSwitchListTile(
                       value: _enableDnssec,

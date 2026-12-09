@@ -79,6 +79,9 @@ class DnsProvider with ChangeNotifier {
       if (value['disable_ipv6'] != null) {
         data.disableIpv6 = value['disable_ipv6'];
       }
+      if (value['strip_ech'] != null) {
+        data.stripEch = value['strip_ech'];
+      }
       if (value['cache_optimistic'] != null) {
         data.cacheOptimistic = value['cache_optimistic'];
       }

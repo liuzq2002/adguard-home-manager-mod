@@ -11,6 +11,7 @@ class DnsInfo {
   String? ednsCsCustomIp;
   bool dnssecEnabled;
   bool disableIpv6;
+  bool? stripEch;
   String? upstreamMode;
   int? cacheSize;
   int? cacheTtlMin;
@@ -41,6 +42,7 @@ class DnsInfo {
     required this.ednsCsCustomIp,
     required this.dnssecEnabled,
     required this.disableIpv6,
+    this.stripEch,
     required this.upstreamMode,
     required this.cacheSize,
     required this.cacheTtlMin,
@@ -72,6 +74,7 @@ class DnsInfo {
     ednsCsCustomIp: json["edns_cs_custom_ip"],
     dnssecEnabled: json["dnssec_enabled"],
     disableIpv6: json["disable_ipv6"],
+    stripEch: json["strip_ech"],
     upstreamMode: json["upstream_mode"],
     cacheSize: json["cache_size"],
     cacheTtlMin: json["cache_ttl_min"],
@@ -103,6 +106,7 @@ class DnsInfo {
     "edns_cs_custom_ip": ednsCsCustomIp,
     "dnssec_enabled": dnssecEnabled,
     "disable_ipv6": disableIpv6,
+    "strip_ech": stripEch,
     "upstream_mode": upstreamMode,
     "cache_size": cacheSize,
     "cache_ttl_min": cacheTtlMin,
