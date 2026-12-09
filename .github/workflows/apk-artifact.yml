@@ -1,0 +1,55 @@
+name: Build APK (artifact only)
+
+# 只编译、不发布：用于测试分支上的改动，产物挂在 Actions artifacts 里。
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.5
+          channel: stable
+          cache: true
+
+      - name: Setup signing (real keystore from secrets)
+        shell: bash
+        env:
+          KEYSTORE_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
+          PROPS_B64: ${{ secrets.SIGNING_PROPERTIES_B64 }}
+          EXPECTED_DIGEST: 60dcf56f4ed8978b2b118bbe691f77daec68a23732264b95d14a3e3b1325f4e1
+        run: |
+          set -euo pipefail
+          if [ -z "$KEYSTORE_B64" ] || [ -z "$PROPS_B64" ]; then
+            echo "::error::Missing SIGNING_KEYSTORE_B64 / SIGNING_PROPERTIES_B64 secrets."
+            exit 1
+          fi
+          echo "$KEYSTORE_B64" | base64 -d > android/app/aghm-release.keystore
+          echo "$PROPS_B64" | base64 -d > android/key.properties
+          STORE_PASS=$(sed -n 's/^storePassword=//p' android/key.properties)
+          ACTUAL=$(keytool -list -v -keystore android/app/aghm-release.keystore -alias aghm -storepass "$STORE_PASS" 2>/dev/null | sed -n 's/^\s*SHA256: //p' | tr -d ':' | tr 'A-F' 'a-f' | head -1)
+          if [ "$ACTUAL" != "$EXPECTED_DIGEST" ]; then
+            echo "::error::Keystore mismatch."
+            exit 1
+          fi
+
+      - name: Build release APK (arm64)
+        run: |
+          flutter pub get
+          flutter build apk --release --target-platform android-arm64
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: adguard-home-manager-mod-test
+          path: build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
