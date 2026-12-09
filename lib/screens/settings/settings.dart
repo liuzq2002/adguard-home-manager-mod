@@ -372,12 +372,21 @@ class _SettingsWidgetState extends State<Settings> {
                     },
                   ),
                   const SizedBox(height: 4),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => Navigator.pop(ctx),
-                      child: Text(isZh ? '完成' : 'Done'),
-                    ),
+                  Row(
+                    children: [
+                      TextButton(
+                        onPressed: () {
+                          appConfigProvider.setWallpaperTuning(blur: 5, dim: 0.30);
+                          setSheetState(() {});
+                        },
+                        child: Text(isZh ? '恢复默认' : 'Reset'),
+                      ),
+                      const Spacer(),
+                      TextButton(
+                        onPressed: () => Navigator.pop(ctx),
+                        child: Text(isZh ? '完成' : 'Done'),
+                      ),
+                    ],
                   ),
                 ],
               ),

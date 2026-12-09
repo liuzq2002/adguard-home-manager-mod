@@ -20,8 +20,8 @@ class AppConfigProvider with ChangeNotifier {
   String _moduleHttpAddress = '';
   String _wallpaperMode = 'none'; // none | custom | system
   String? _wallpaperPath;
-  double _wallpaperBlur = 0; // 0..24
-  double _wallpaperDim = 0.55; // 0..0.9
+  double _wallpaperBlur = 5; // 0..24（默认值）
+  double _wallpaperDim = 0.30; // 0..0.9（默认值）
 
   final bool useThemeColorForStatus = false;
 
@@ -166,7 +166,7 @@ class AppConfigProvider with ChangeNotifier {
     _wallpaperMode =
         sharedPreferencesInstance.getString('wallpaperMode') ?? 'none';
     _wallpaperPath = sharedPreferencesInstance.getString('wallpaperPath');
-    _wallpaperBlur = sharedPreferencesInstance.getDouble('wallpaperBlur') ?? 0;
-    _wallpaperDim = sharedPreferencesInstance.getDouble('wallpaperDim') ?? 0.55;
+    _wallpaperBlur = sharedPreferencesInstance.getDouble('wallpaperBlur') ?? 5;
+    _wallpaperDim = sharedPreferencesInstance.getDouble('wallpaperDim') ?? 0.30;
   }
 }
