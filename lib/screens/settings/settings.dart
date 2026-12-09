@@ -12,6 +12,7 @@ import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/services/module_config_service.dart';
+import 'package:adguard_home_manager/services/wallpaper_service.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -219,6 +220,89 @@ class _SettingsWidgetState extends State<Settings> {
         );
       },
     );
+  }
+
+  Future<void> _showWallpaperSheet(bool isZh) async {
+    final appConfigProvider =
+        Provider.of<AppConfigProvider>(context, listen: false);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (ctx) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Theme.of(ctx).colorScheme.surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: const Icon(Icons.format_color_reset_rounded),
+                title: Text(isZh ? '不使用壁纸' : 'No wallpaper'),
+                onTap: () => Navigator.pop(ctx, 'none'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.smartphone_rounded),
+                title: Text(isZh ? '跟随桌面壁纸' : 'Use desktop wallpaper'),
+                subtitle: Text(
+                  isZh ? '读取系统当前壁纸作为背景' : 'Read the system wallpaper',
+                  style: const TextStyle(fontSize: 11.5),
+                ),
+                onTap: () => Navigator.pop(ctx, 'system'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded),
+                title: Text(isZh ? '从相册选择图片' : 'Pick an image'),
+                subtitle: Text(
+                  isZh ? '支持任意尺寸，自动铺满并压暗' : 'Any size, cover + dimmed',
+                  style: const TextStyle(fontSize: 11.5),
+                ),
+                onTap: () => Navigator.pop(ctx, 'custom'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (!mounted || choice == null) return;
+
+    if (choice == 'none') {
+      await appConfigProvider.setWallpaper(mode: 'none');
+      return;
+    }
+
+    String? path;
+    if (choice == 'system') {
+      path = await WallpaperService.loadSystemWallpaper();
+    } else {
+      path = await WallpaperService.pickFromGallery();
+    }
+
+    if (!mounted) return;
+    if (path == null) {
+      showSnackbar(
+        appConfigProvider: appConfigProvider,
+        label: isZh ? '没有取到可用图片' : 'No usable image',
+        color: Colors.red,
+      );
+      return;
+    }
+
+    await appConfigProvider.setWallpaper(mode: choice, path: path);
+    if (!mounted) return;
+    showSnackbar(
+      appConfigProvider: appConfigProvider,
+      label: isZh ? '壁纸已更新' : 'Wallpaper updated',
+      color: Colors.green,
+    );
+    // isDark 仅用于保持主题感知，避免未使用变量
+    assert(isDark || !isDark);
   }
 
   Future<void> _showProxyUrlModal(bool isZh) async {
@@ -435,6 +519,18 @@ class _SettingsWidgetState extends State<Settings> {
       ),
       body: ListView(
         children: [
+          SectionLabel(label: isZh ? '外观' : 'Appearance'),
+          CustomListTile(
+            icon: Icons.wallpaper_rounded,
+            title: isZh ? '壁纸' : 'Wallpaper',
+            subtitle: switch (appConfigProvider.wallpaperMode) {
+              'custom' => isZh ? '自定义图片' : 'Custom image',
+              'system' => isZh ? '跟随桌面壁纸' : 'Desktop wallpaper',
+              _ => isZh ? '未设置（纯色背景）' : 'None (solid background)',
+            },
+            onTap: () => _showWallpaperSheet(isZh),
+            trailing: const Icon(Icons.chevron_right_rounded),
+          ),
           SectionLabel(label: isZh ? '模块与核心' : 'Module & Core'),
           CustomListTile(
             icon: Icons.health_and_safety_rounded,

@@ -10,6 +10,7 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/widgets/layout.dart';
 import 'package:adguard_home_manager/widgets/miuix_theme_scope.dart';
+import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
 import 'package:adguard_home_manager/providers/logs_provider.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
@@ -111,10 +112,18 @@ class Main extends StatelessWidget {
       lightSeed: seedColor,
       darkSeed: seedColor,
       brightness: brightness,
-      builder: (context, lightColors, darkColors) => MaterialApp(
+      builder: (context, lightColors, darkColors) {
+        final hasWallpaper = appConfigProvider.wallpaperMode != 'none';
+        final lightTheme = miuixThemeData(lightColors, Brightness.light);
+        final darkTheme = miuixThemeData(darkColors, Brightness.dark);
+        return MaterialApp(
         title: 'AdGuard Home Manager',
-        theme: miuixThemeData(lightColors, Brightness.light),
-        darkTheme: miuixThemeData(darkColors, Brightness.dark),
+        theme: hasWallpaper
+            ? lightTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
+            : lightTheme,
+        darkTheme: hasWallpaper
+            ? darkTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
+            : darkTheme,
         themeMode: themeMode,
         locale: appConfigProvider.selectedLocale,
         debugShowCheckedModeBanner: false,
@@ -130,8 +139,12 @@ class Main extends StatelessWidget {
         ],
         scaffoldMessengerKey: scaffoldMessengerKey,
         navigatorKey: globalNavigatorKey,
+        builder: (context, child) => WallpaperBackground(
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: const Layout(),
-      ),
+      );
+      },
     );
   }
 }

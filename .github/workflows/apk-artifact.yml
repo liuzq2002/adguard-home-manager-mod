@@ -3,13 +3,8 @@ name: Build APK
 # 每次提交都编译一个可直接安装的 release APK，产物在 Actions 的 Artifacts 里。
 # 不建 Release、不动 tag。
 on:
-  # 只在合并进 main 或对 main 提 PR 时构建，避免每次提交都刷一堆运行
   push:
-    branches: [main]
-    paths-ignore:
-      - '**.md'
-  pull_request:
-    branches: [main]
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
@@ -75,3 +70,21 @@ jobs:
           name: apk-${{ github.run_number }}
           path: out/*.apk
           if-no-files-found: error
+
+      # 另外把 APK 直接挂到 ci-build 这个预发布里：
+      # Actions 的 artifact 一定是 zip，挂 Release 资产才是裸 .apk。
+      - name: Publish raw APK to ci-build release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=ci-build
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease \
+              --title "CI builds (auto)" \
+              --notes "自动构建产物，不是正式版本；每次 push 覆盖更新。"
+          fi
+          gh release upload "$TAG" out/*.apk --clobber
+          gh release edit "$TAG" --prerelease \
+            --notes "自动构建产物，不是正式版本。最新：$(ls out) / ${GITHUB_SHA:0:7}" 

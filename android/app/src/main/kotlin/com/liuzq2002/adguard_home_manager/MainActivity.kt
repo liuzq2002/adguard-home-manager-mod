@@ -15,11 +15,16 @@ import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import android.app.WallpaperManager
+import android.graphics.drawable.BitmapDrawable
+import java.io.File
+import java.io.FileOutputStream
 import java.io.ByteArrayOutputStream
 
 class MainActivity: FlutterActivity() {
     private val channelName = "com.jgeek00.adguard_home_manager/locale"
     private val localNetworkChannelName = "com.jgeek00.adguard_home_manager/local_network"
+    private val wallpaperChannelName = "com.jgeek00.adguard_home_manager/wallpaper"
     private val installedAppsChannelName = "com.jgeek00.adguard_home_manager/installed_apps"
 
     // String literal on purpose: the constant only exists in API 37 SDK and
@@ -67,6 +72,31 @@ class MainActivity: FlutterActivity() {
             when (call.method) {
                 "isGranted" -> result.success(isLocalNetworkGranted())
                 "request" -> requestLocalNetworkPermission(result)
+                else -> result.notImplemented()
+            }
+        }
+
+        MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            wallpaperChannelName
+        ).setMethodCallHandler { call, result ->
+            when (call.method) {
+                "getSystemWallpaper" -> Thread {
+                    try {
+                        val wm = WallpaperManager.getInstance(applicationContext)
+                        val drawable = wm.drawable
+                        val bitmap = (drawable as BitmapDrawable).bitmap
+                        val out = File(cacheDir, "system_wallpaper.png")
+                        FileOutputStream(out).use {
+                            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 92, it)
+                        }
+                        runOnUiThread { result.success(out.absolutePath) }
+                    } catch (t: Throwable) {
+                        runOnUiThread {
+                            result.error("WALLPAPER_FAILED", t.message, null)
+                        }
+                    }
+                }.start()
                 else -> result.notImplemented()
             }
         }
