@@ -117,9 +117,9 @@ class _HomeState extends State<Home> {
               padding: const EdgeInsets.only(top: 8, bottom: 24),
               children: const [
                 ProtectionSwitch(),
-                HomeSummaryCards(),
                 SizedBox(height: 8),
                 HomeStatsChartCard(),
+                HomeSummaryCards(),
               ],
             ),
           LoadStatus.error => Center(
