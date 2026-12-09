@@ -36,21 +36,28 @@ class _LayoutState extends State<Layout> {
     }
     if (_index != index) {
       _index = index;
-      final controller = _pageController!;
-      if (controller.hasClients) {
-        controller.animateToPage(
-          index,
-          duration: const Duration(milliseconds: 260),
-          curve: Curves.easeOutCubic,
-        );
-      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = _pageController;
+        if (controller != null && controller.hasClients) {
+          controller.animateToPage(
+            index,
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final serversProvider = Provider.of<ServersProvider>(context);
-    final appConfigProvider = Provider.of<AppConfigProvider>(context);
+    // 只订阅 selectedScreen，避免壁纸/图表等无关通知触发整页重建
+    final selectedScreen = context.select<AppConfigProvider, int>(
+      (provider) => provider.selectedScreen,
+    );
+    final appConfigProvider =
+        Provider.of<AppConfigProvider>(context, listen: false);
     final l10n = AppLocalizations.of(context)!;
 
     final screens = serversProvider.selectedServer != null &&
@@ -64,9 +71,8 @@ class _LayoutState extends State<Layout> {
       _pageController = null;
     }
 
-    final currentIndex = appConfigProvider.selectedScreen < screens.length
-        ? appConfigProvider.selectedScreen
-        : 0;
+    final currentIndex =
+        selectedScreen < screens.length ? selectedScreen : 0;
     _ensureController(currentIndex);
 
     String translatedName(String key) {
@@ -135,18 +141,7 @@ class _LayoutState extends State<Layout> {
                 icon: entry.value.icon,
                 label: translatedName(entry.value.name),
                 selected: currentIndex == entry.key,
-                onTap: () {
-                  appConfigProvider.setSelectedScreen(entry.key);
-                  _index = entry.key;
-                  final controller = _pageController;
-                  if (controller != null && controller.hasClients) {
-                    controller.animateToPage(
-                      entry.key,
-                      duration: const Duration(milliseconds: 260),
-                      curve: Curves.easeOutCubic,
-                    );
-                  }
-                },
+                onTap: () => appConfigProvider.setSelectedScreen(entry.key),
               ),
           ],
           ),
