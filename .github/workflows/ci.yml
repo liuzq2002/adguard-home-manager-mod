@@ -1,8 +1,7 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
+  # push 由 Build APK 工作流负责出包；这里只在 PR 上做检查，避免重复构建
   pull_request:
     branches: [main]
 
