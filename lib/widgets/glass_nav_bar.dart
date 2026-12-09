@@ -205,6 +205,32 @@ class _GlassEdgePainter extends CustomPainter {
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), specular);
     canvas.restore();
 
+    // 边缘雾化：上下缘各叠一层极淡底色，模拟渐进模糊（零额外图层）
+    canvas.save();
+    canvas.clipRRect(rect);
+    final hazeRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final topHaze = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.center,
+        colors: [
+          Colors.white.withValues(alpha: dark ? 0.06 : 0.16),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(hazeRect);
+    canvas.drawRect(hazeRect, topHaze);
+    final bottomHaze = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.center,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.black.withValues(alpha: 0.0),
+          Colors.black.withValues(alpha: dark ? 0.16 : 0.05),
+        ],
+      ).createShader(hazeRect);
+    canvas.drawRect(hazeRect, bottomHaze);
+    canvas.restore();
+
     // 整圈极淡描边，让边缘更“玻璃”
     final outline = Paint()
       ..style = PaintingStyle.stroke
@@ -253,7 +279,7 @@ class _GlassLayerState extends State<_GlassLayer>
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
