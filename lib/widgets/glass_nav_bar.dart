@@ -157,7 +157,7 @@ class _GlassEdgePainter extends CustomPainter {
     // 上缘高光
     final highlight = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
+      ..strokeWidth = 1.6
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.center,
@@ -203,6 +203,21 @@ class _GlassEdgePainter extends CustomPainter {
         Rect.fromLTWH(0, 0, size.width, size.height),
       );
     canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), specular);
+    canvas.restore();
+
+    // 主色环境光：左上角一抹淡淡的色散，玻璃才不像灰白塑料
+    canvas.save();
+    canvas.clipRRect(rect);
+    final ambientPaint = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.85, -0.9),
+        radius: 1.1,
+        colors: [
+          const Color(0xFF7FB2FF).withValues(alpha: dark ? 0.10 : 0.18),
+          Colors.transparent,
+        ],
+      ).createShader(rect.outerRect);
+    canvas.drawRect(rect.outerRect, ambientPaint);
     canvas.restore();
 
     // 边缘雾化：上下缘各叠一层极淡底色，模拟渐进模糊（零额外图层）
@@ -287,12 +302,12 @@ class _GlassLayerState extends State<_GlassLayer>
                 end: Alignment.bottomCenter,
                 colors: dark
                     ? [
-                        colorScheme.surface.withValues(alpha: 0.46),
-                        colorScheme.surface.withValues(alpha: 0.28),
+                        colorScheme.surface.withValues(alpha: 0.34),
+                        colorScheme.surface.withValues(alpha: 0.18),
                       ]
                     : [
-                        Colors.white.withValues(alpha: 0.40),
-                        Colors.white.withValues(alpha: 0.22),
+                        Colors.white.withValues(alpha: 0.30),
+                        Colors.white.withValues(alpha: 0.14),
                       ],
               ),
             ),

@@ -13,7 +13,7 @@ import 'package:adguard_home_manager/widgets/stats_trend_chart.dart';
 class HomeStatsChartCard extends StatefulWidget {
   const HomeStatsChartCard({
     super.key,
-    this.refreshInterval = const Duration(seconds: 2),
+    this.refreshInterval = const Duration(seconds: 1),
   });
 
   final Duration refreshInterval;
