@@ -19,6 +19,7 @@ class _LayoutState extends State<Layout> {
   PageController? _pageController;
   int _index = 0;
   int _screenCount = 0;
+  List<Widget> _pages = const [];
 
   @override
   void dispose() {
@@ -39,7 +40,7 @@ class _LayoutState extends State<Layout> {
         if (controller != null && controller.hasClients) {
           controller.animateToPage(
             index,
-            duration: const Duration(milliseconds: 240),
+            duration: const Duration(milliseconds: 200),
             curve: Curves.easeOutCubic,
           );
         }
@@ -67,6 +68,10 @@ class _LayoutState extends State<Layout> {
       _screenCount = screens.length;
       _pageController?.dispose();
       _pageController = null;
+      // 只在页数变化时重建页面列表，切页时复用同一批 widget，避免整棵子树重建
+      _pages = [
+        for (final screen in screens) RepaintBoundary(child: screen.child),
+      ];
     }
 
     final currentIndex =
@@ -112,10 +117,7 @@ class _LayoutState extends State<Layout> {
               _index = index;
               appConfigProvider.setSelectedScreen(index);
             },
-            children: [
-              for (final screen in screens)
-                RepaintBoundary(child: screen.child),
-            ],
+            children: _pages,
           ),
         ),
         bottomNavigationBar: RepaintBoundary(
