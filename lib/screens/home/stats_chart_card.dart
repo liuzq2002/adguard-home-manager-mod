@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:adguard_home_manager/functions/number_format.dart';
+import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/widgets/stats_trend_chart.dart';
 
@@ -27,6 +28,7 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
   static const Color _blockedColor = Color(0xFFEF4444);
 
   Timer? _timer;
+  AppConfigProvider? _configProvider;
   bool _refreshing = false;
   DateTime? _lastUpdated;
 
@@ -36,13 +38,31 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
     WidgetsBinding.instance.addObserver(this);
     _lastUpdated = DateTime.now();
     _start();
+    // 只有首页可见时才轮询，切到其它页停止，减少滑动时的后台重建
+    final provider = Provider.of<AppConfigProvider>(context, listen: false);
+    _configProvider = provider;
+    provider.addListener(_onConfigChanged);
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    _configProvider?.removeListener(_onConfigChanged);
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
+  }
+
+  void _onConfigChanged() {
+    final provider = _configProvider;
+    if (provider == null) return;
+    final visible = provider.selectedScreen == 0;
+    if (visible && _timer == null) {
+      _start();
+      _refresh();
+    } else if (!visible) {
+      _timer?.cancel();
+      _timer = null;
+    }
   }
 
   @override

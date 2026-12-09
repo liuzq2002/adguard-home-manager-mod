@@ -114,7 +114,11 @@ class MainActivity: FlutterActivity() {
                         if (ok) {
                             result.success(out.absolutePath)
                         } else {
-                            result.error("WALLPAPER_FAILED", "no readable wallpaper", null)
+                            result.error(
+                                "WALLPAPER_FAILED",
+                                "root read failed (su denied or unknown path)",
+                                null,
+                            )
                         }
                     }
                 }.start()
@@ -263,6 +267,10 @@ class MainActivity: FlutterActivity() {
     /// MIUI/HyperOS 上普通应用拿不到 WallpaperManager，但壁纸文件一直在。
     private fun copySystemWallpaperWithRoot(out: File): Boolean {
         val candidates = listOf(
+            // MIUI / HyperOS 主题壁纸
+            "/data/system/theme/wallpaper",
+            "/data/system/theme_magic/wallpaper",
+            // AOSP / 多数 ROM
             "/data/system/users/0/wallpaper_orig",
             "/data/system/users/0/wallpaper",
         )

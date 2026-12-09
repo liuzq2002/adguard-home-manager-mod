@@ -112,7 +112,8 @@ class _LayoutState extends State<Layout> {
             ],
           ),
         ),
-        bottomNavigationBar: GlassNavBar(
+        bottomNavigationBar: RepaintBoundary(
+          child: GlassNavBar(
           items: [
             for (final entry in screens.asMap().entries)
               GlassNavItem(
@@ -133,6 +134,7 @@ class _LayoutState extends State<Layout> {
                 },
               ),
           ],
+          ),
         ),
       ),
     );
