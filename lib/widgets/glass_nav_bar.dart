@@ -111,8 +111,8 @@ class GlassNavBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.34 : 0.10),
-                blurRadius: 20,
+                color: Colors.black.withValues(alpha: dark ? 0.22 : 0.06),
+                blurRadius: 18,
                 spreadRadius: -4,
                 offset: const Offset(0, 8),
               ),
@@ -168,7 +168,7 @@ class _GlassEdgePainter extends CustomPainter {
       ).createShader(rect.outerRect);
     canvas.drawRRect(rect.deflate(0.6), highlight);
 
-    // 下缘内阴影 + 外描边
+    // 下缘反光（原来这里是黑色内阴影，会发暗）
     final edge = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
@@ -176,8 +176,8 @@ class _GlassEdgePainter extends CustomPainter {
         begin: Alignment.center,
         end: Alignment.bottomCenter,
         colors: [
-          Colors.black.withValues(alpha: 0.0),
-          Colors.black.withValues(alpha: dark ? 0.28 : 0.10),
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: dark ? 0.14 : 0.35),
         ],
       ).createShader(rect.outerRect);
     canvas.drawRRect(rect.deflate(0.5), edge);
@@ -234,24 +234,13 @@ class _GlassEdgePainter extends CustomPainter {
         ],
       ).createShader(hazeRect);
     canvas.drawRect(hazeRect, topHaze);
-    final bottomHaze = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.center,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.black.withValues(alpha: 0.0),
-          Colors.black.withValues(alpha: dark ? 0.16 : 0.05),
-        ],
-      ).createShader(hazeRect);
-    canvas.drawRect(hazeRect, bottomHaze);
     canvas.restore();
 
     // 整圈极淡描边，让边缘更“玻璃”
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = (dark ? Colors.white : Colors.black)
-          .withValues(alpha: dark ? 0.10 : 0.06);
+      ..color = Colors.white.withValues(alpha: dark ? 0.12 : 0.45);
     canvas.drawRRect(rect.deflate(0.5), outline);
   }
 
