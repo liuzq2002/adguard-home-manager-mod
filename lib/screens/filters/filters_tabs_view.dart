@@ -112,10 +112,10 @@ class _FiltersTabsViewState extends State<FiltersTabsView>
           ],
         ),
       ),
-      body: TabBarView(
+      body: NotificationListener<OverscrollNotification>(
+        onNotification: _handleOverscroll,
+        child: TabBarView(
         controller: tabController,
-        // 横向手势留给外层 PageView 做页面切换，这里改用点击标签切换
-        physics: const NeverScrollableScrollPhysics(),
         children: [
           FiltersList(
             key: const PageStorageKey<String>('filters_blacklist_tab'),
@@ -147,7 +147,42 @@ class _FiltersTabsViewState extends State<FiltersTabsView>
             onOpenDetailsScreen: widget.onOpenDetailsModal,
           ),
         ],
+        ),
       ),
     );
+  }
+
+  /// 内层标签滑到两端后，把横向手势交给外层页面切换。
+  DateTime _lastHandoff = DateTime.fromMillisecondsSinceEpoch(0);
+
+  bool _handleOverscroll(OverscrollNotification notification) {
+    final overscroll = notification.overscroll;
+    if (overscroll.abs() < 6) return false;
+    final now = DateTime.now();
+    if (now.difference(_lastHandoff).inMilliseconds < 420) return false;
+
+    final isFirstTab = tabController.index == 0;
+    final isLastTab = tabController.index == 2;
+    final direction = overscroll > 0 ? 1 : -1; // 向右拖 => 去下一页
+
+    if (direction > 0 && isLastTab) {
+      _lastHandoff = now;
+      _switchPage(1);
+      return true;
+    }
+    if (direction < 0 && isFirstTab) {
+      _lastHandoff = now;
+      _switchPage(-1);
+      return true;
+    }
+    return false;
+  }
+
+  void _switchPage(int delta) {
+    final provider = widget.appConfigProvider;
+    final target = (provider.selectedScreen + delta).clamp(0, 3);
+    if (target != provider.selectedScreen) {
+      provider.setSelectedScreen(target);
+    }
   }
 }

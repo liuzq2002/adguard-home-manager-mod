@@ -97,13 +97,18 @@ class _LayoutState extends State<Layout> {
           ),
           child: PageView(
             controller: _pageController,
-            physics: const PageScrollPhysics(),
+            // 贴手的原生手感：clamping + 页面吸附
+            physics: const PageScrollPhysics(
+              parent: ClampingScrollPhysics(),
+            ),
+            allowImplicitScrolling: true,
             onPageChanged: (index) {
               _index = index;
               appConfigProvider.setSelectedScreen(index);
             },
             children: [
-              for (final screen in screens) screen.child,
+              for (final screen in screens)
+                RepaintBoundary(child: screen.child),
             ],
           ),
         ),
