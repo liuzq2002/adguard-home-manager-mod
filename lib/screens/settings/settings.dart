@@ -241,6 +241,7 @@ class _SettingsWidgetState extends State<Settings> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(height: 6),
               ListTile(
                 leading: const Icon(Icons.format_color_reset_rounded),
                 title: Text(isZh ? '不使用壁纸' : 'No wallpaper'),
@@ -264,6 +265,7 @@ class _SettingsWidgetState extends State<Settings> {
                 ),
                 onTap: () => Navigator.pop(ctx, 'custom'),
               ),
+              const SizedBox(height: 6),
             ],
           ),
         ),
@@ -288,7 +290,11 @@ class _SettingsWidgetState extends State<Settings> {
     if (path == null) {
       showSnackbar(
         appConfigProvider: appConfigProvider,
-        label: isZh ? '没有取到可用图片' : 'No usable image',
+        label: choice == 'system'
+            ? (isZh
+                ? '系统限制：读不到桌面壁纸，请改用「从相册选择图片」'
+                : 'System blocks wallpaper access; pick an image instead')
+            : (isZh ? '没有取到可用图片' : 'No usable image'),
         color: Colors.red,
       );
       return;

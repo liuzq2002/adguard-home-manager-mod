@@ -16,6 +16,8 @@ import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import android.app.WallpaperManager
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
 import java.io.File
 import java.io.FileOutputStream
@@ -85,7 +87,18 @@ class MainActivity: FlutterActivity() {
                     try {
                         val wm = WallpaperManager.getInstance(applicationContext)
                         val drawable = wm.drawable
-                        val bitmap = (drawable as BitmapDrawable).bitmap
+                            ?: throw IllegalStateException("no wallpaper")
+                        val bitmap = if (drawable is BitmapDrawable && drawable.bitmap != null) {
+                            drawable.bitmap
+                        } else {
+                            val w = drawable.intrinsicWidth.coerceAtLeast(1)
+                            val h = drawable.intrinsicHeight.coerceAtLeast(1)
+                            val created = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+                            val canvas = Canvas(created)
+                            drawable.setBounds(0, 0, w, h)
+                            drawable.draw(canvas)
+                            created
+                        }
                         val out = File(cacheDir, "system_wallpaper.png")
                         FileOutputStream(out).use {
                             bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 92, it)

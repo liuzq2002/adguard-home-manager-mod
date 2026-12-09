@@ -114,6 +114,8 @@ class _FiltersTabsViewState extends State<FiltersTabsView>
       ),
       body: TabBarView(
         controller: tabController,
+        // 横向手势留给外层 PageView 做页面切换，这里改用点击标签切换
+        physics: const NeverScrollableScrollPhysics(),
         children: [
           FiltersList(
             key: const PageStorageKey<String>('filters_blacklist_tab'),
