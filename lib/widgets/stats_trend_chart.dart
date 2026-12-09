@@ -92,29 +92,58 @@ class _TrendPainter extends CustomPainter {
     void drawArea(List<Offset> pts, Color color) {
       if (pts.length < 2) return;
       final path = Path()..moveTo(pts.first.dx, size.height);
-      for (final p in pts) {
-        path.lineTo(p.dx, p.dy);
+      path.lineTo(pts.first.dx, pts.first.dy);
+      for (var i = 1; i < pts.length - 1; i++) {
+        final mid = Offset(
+          (pts[i].dx + pts[i + 1].dx) / 2,
+          (pts[i].dy + pts[i + 1].dy) / 2,
+        );
+        path.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
       }
       path
+        ..lineTo(pts.last.dx, pts.last.dy)
         ..lineTo(pts.last.dx, size.height)
         ..close();
       final shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          color.withValues(alpha: 0.28),
-          color.withValues(alpha: 0.02),
+          color.withValues(alpha: 0.38),
+          color.withValues(alpha: 0.03),
         ],
       ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
       canvas.drawPath(path, Paint()..shader = shader);
     }
 
-    void drawLine(List<Offset> pts, Color color, {double width = 2}) {
-      if (pts.length < 2) return;
+    Path smoothPath(List<Offset> pts) {
       final path = Path()..moveTo(pts.first.dx, pts.first.dy);
-      for (var i = 1; i < pts.length; i++) {
-        path.lineTo(pts[i].dx, pts[i].dy);
+      for (var i = 1; i < pts.length - 1; i++) {
+        final mid = Offset(
+          (pts[i].dx + pts[i + 1].dx) / 2,
+          (pts[i].dy + pts[i + 1].dy) / 2,
+        );
+        path.quadraticBezierTo(pts[i].dx, pts[i].dy, mid.dx, mid.dy);
       }
+      final last = pts.last;
+      path.lineTo(last.dx, last.dy);
+      return path;
+    }
+
+    void drawLine(List<Offset> pts, Color color, {double width = 3.2}) {
+      if (pts.length < 2) return;
+      final path = smoothPath(pts);
+      // 外发光，让折线在浅色卡片上更跳
+      canvas.drawPath(
+        path,
+        Paint()
+          ..color = color.withValues(alpha: 0.22)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width + 4
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3)
+          ..isAntiAlias = true,
+      );
       canvas.drawPath(
         path,
         Paint()
@@ -125,14 +154,22 @@ class _TrendPainter extends CustomPainter {
           ..strokeJoin = StrokeJoin.round
           ..isAntiAlias = true,
       );
+      // 末点圆点 + 白心，突出「现在」
+      final last = pts.last;
+      canvas.drawCircle(
+        last,
+        width + 1.6,
+        Paint()..color = color.withValues(alpha: 0.25),
+      );
+      canvas.drawCircle(last, width * 0.55, Paint()..color = color);
     }
 
     final totalPts = pointsOf(queries);
     final blockedPts = pointsOf(blocked);
 
     drawArea(totalPts, queriesColor);
-    drawLine(totalPts, queriesColor, width: 2.4);
-    drawLine(blockedPts, blockedColor, width: 1.8);
+    drawLine(totalPts, queriesColor, width: 3.4);
+    drawLine(blockedPts, blockedColor, width: 2.8);
   }
 
   @override
