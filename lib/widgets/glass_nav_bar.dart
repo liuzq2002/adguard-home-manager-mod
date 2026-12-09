@@ -279,39 +279,58 @@ class _GlassLayerState extends State<_GlassLayer>
     final dark = widget.dark;
     final radius = widget.radius;
     final colorScheme = Theme.of(context).colorScheme;
+
     return RepaintBoundary(
       child: ClipRRect(
         borderRadius: BorderRadius.circular(radius),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: dark
-                    ? [
-                        colorScheme.surface.withValues(alpha: 0.34),
-                        colorScheme.surface.withValues(alpha: 0.18),
-                      ]
-                    : [
-                        Colors.white.withValues(alpha: 0.30),
-                        Colors.white.withValues(alpha: 0.14),
-                      ],
-              ),
-            ),
-            child: AnimatedBuilder(
-              animation: _controller,
-              builder: (context, _) => CustomPaint(
-                painter: _GlassEdgePainter(
-                  radius: radius,
-                  dark: dark,
-                  progress: _controller.value,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // 镜头效应：背景先放大一点点再模糊，边缘出现真实的折射错位
+            const sx = 1.06;
+            const sy = 1.14;
+            final zoom = Matrix4.identity()
+              ..translate(
+                -(sx - 1) * constraints.maxWidth / 2,
+                -(sy - 1) * constraints.maxHeight / 2,
+              )
+              ..scale(sx, sy);
+            final filter = ImageFilter.compose(
+              outer: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+              inner: ImageFilter.matrix(zoom.storage),
+            );
+
+            return BackdropFilter(
+              filter: filter,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: dark
+                        ? [
+                            colorScheme.surface.withValues(alpha: 0.34),
+                            colorScheme.surface.withValues(alpha: 0.18),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.30),
+                            Colors.white.withValues(alpha: 0.14),
+                          ],
+                  ),
                 ),
-                child: const SizedBox.expand(),
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) => CustomPaint(
+                    painter: _GlassEdgePainter(
+                      radius: radius,
+                      dark: dark,
+                      progress: _controller.value,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );
