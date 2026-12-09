@@ -3,8 +3,13 @@ name: Build APK
 # 每次提交都编译一个可直接安装的 release APK，产物在 Actions 的 Artifacts 里。
 # 不建 Release、不动 tag。
 on:
+  # 只在合并进 main 或对 main 提 PR 时构建，避免每次提交都刷一堆运行
   push:
-    branches: ['**']
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
