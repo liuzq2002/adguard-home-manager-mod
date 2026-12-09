@@ -437,15 +437,11 @@ class _DnsSettingsState extends State<DnsSettings> {
                         });
                         _saveAll(silent: true);
                       },
-                      title: Text(
-                        isZh ? '剥离 ECH（隐藏 HTTPS 记录）' : 'Strip ECH',
-                      ),
-                      subtitle: Text(
-                        isZh
-                            ? '拦截走队列的 v6 查询时，HTTPS / SVCB 记录整条不返回，逼客户端退回明文 SNI'
-                            : 'Drop HTTPS / SVCB answers for queued v6 queries so clients fall back to plain SNI',
-                        style: const TextStyle(fontSize: 11.5),
-                      ),
+                      title:
+                          isZh ? '剥离 ECH（隐藏 HTTPS 记录）' : 'Strip ECH',
+                      subtitle: isZh
+                          ? '拦截走队列的 v6 查询时，HTTPS / SVCB 记录整条不返回，逼客户端退回明文 SNI'
+                          : 'Drop HTTPS / SVCB answers for queued v6 queries so clients fall back to plain SNI',
                     ),
                     CustomSwitchListTile(
                       value: _enableDnssec,
