@@ -46,12 +46,12 @@ class GlassNavBar extends StatelessWidget {
           end: Alignment.bottomCenter,
           colors: dark
               ? [
-                  colorScheme.surface.withValues(alpha: 0.74),
-                  colorScheme.surface.withValues(alpha: 0.58),
+                  colorScheme.surface.withValues(alpha: 0.66),
+                  colorScheme.surface.withValues(alpha: 0.44),
                 ]
               : [
-                  Colors.white.withValues(alpha: 0.78),
-                  Colors.white.withValues(alpha: 0.56),
+                  Colors.white.withValues(alpha: 0.58),
+                  Colors.white.withValues(alpha: 0.38),
                 ],
         ),
         borderRadius: BorderRadius.circular(radius),
@@ -85,12 +85,17 @@ class GlassNavBar extends StatelessWidget {
                                 )
                               : null,
                         ),
-                        child: Icon(
-                          item.icon,
-                          size: 21,
-                          color: item.selected
-                              ? colorScheme.primary
-                              : colorScheme.onSurfaceVariant,
+                        child: AnimatedScale(
+                          scale: item.selected ? 1.06 : 1.0,
+                          duration: const Duration(milliseconds: 200),
+                          curve: Curves.easeOutBack,
+                          child: Icon(
+                            item.icon,
+                            size: 21,
+                            color: item.selected
+                                ? colorScheme.primary
+                                : colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -140,7 +145,7 @@ class GlassNavBar extends StatelessWidget {
                 if (enableBlur)
                   Positioned.fill(
                     child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                      filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
                       child: const SizedBox.expand(),
                     ),
                   ),
@@ -205,6 +210,33 @@ class _GlassEdgePainter extends CustomPainter {
         ],
       ).createShader(rect.outerRect);
     canvas.drawRRect(rect.deflate(0.5), edge);
+
+    // 斜向镜面高光：玻璃的关键观感，一次绘制零额外开销
+    canvas.save();
+    canvas.clipRRect(rect);
+    final specularRect = Rect.fromLTWH(0, 0, size.width, size.height);
+    final specular = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        stops: const [0.0, 0.42, 0.52, 1.0],
+        colors: [
+          Colors.white.withValues(alpha: dark ? 0.05 : 0.22),
+          Colors.white.withValues(alpha: dark ? 0.02 : 0.10),
+          Colors.white.withValues(alpha: 0.0),
+          Colors.white.withValues(alpha: dark ? 0.03 : 0.06),
+        ],
+      ).createShader(specularRect);
+    canvas.drawRect(specularRect, specular);
+    canvas.restore();
+
+    // 整圈极淡描边，让边缘更“玻璃”
+    final outline = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..color = (dark ? Colors.white : Colors.black)
+          .withValues(alpha: dark ? 0.10 : 0.06);
+    canvas.drawRRect(rect.deflate(0.5), outline);
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 /// 轻量趋势图：不依赖第三方图表库，用 CustomPainter 画两条折线
@@ -174,8 +175,8 @@ class _TrendPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _TrendPainter old) {
-    return old.queries != queries ||
-        old.blocked != blocked ||
+    return !listEquals(old.queries, queries) ||
+        !listEquals(old.blocked, blocked) ||
         old.queriesColor != queriesColor ||
         old.blockedColor != blockedColor ||
         old.gridColor != gridColor;

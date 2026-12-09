@@ -37,9 +37,15 @@ class WallpaperBackground extends StatelessWidget {
         ? Colors.black.withValues(alpha: dim)
         : Colors.white.withValues(alpha: dim);
 
+    // 按屏幕宽度解码，避免整张 4K 壁纸常驻内存
+    final dpr = MediaQuery.of(context).devicePixelRatio;
+    final targetWidth = (MediaQuery.of(context).size.width * dpr).round();
+
     Widget image = Image.file(
       file,
       fit: BoxFit.cover,
+      cacheWidth: targetWidth,
+      filterQuality: FilterQuality.low,
       gaplessPlayback: true,
       errorBuilder: (_, __, ___) => const SizedBox.shrink(),
     );
