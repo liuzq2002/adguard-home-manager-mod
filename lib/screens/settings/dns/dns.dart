@@ -1,7 +1,6 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
@@ -93,26 +92,6 @@ class _DnsSettingsState extends State<DnsSettings> {
         .map((e) => e.trim())
         .where((e) => e.isNotEmpty)
         .toList();
-  }
-
-  Future<void> _applyPreset({
-    required List<String> upstreams,
-    required List<String> bootstraps,
-    List<String>? fallbacks,
-    required String mode,
-    required String presetName,
-  }) async {
-    HapticFeedback.lightImpact();
-    setState(() {
-      _userModified = true;
-      _upstreamController.text = upstreams.join('\n');
-      _bootstrapController.text = bootstraps.join('\n');
-      if (fallbacks != null) {
-        _fallbackController.text = fallbacks.join('\n');
-      }
-      _upstreamMode = mode;
-    });
-    await _saveAll(silent: true, customSuccessLabel: '已应用并保存「$presetName」');
   }
 
   Future<void> _saveAll({
@@ -264,117 +243,6 @@ class _DnsSettingsState extends State<DnsSettings> {
                 return ListView(
                   padding: const EdgeInsets.only(bottom: 28),
                   children: [
-                    SectionLabel(
-                      label: isZh
-                          ? '一键加密 DNS 预设（国内外通用）'
-                          : 'Quick Encrypted DNS Presets',
-                      padding: const EdgeInsets.fromLTRB(16, 14, 16, 8),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          ActionChip(
-                            avatar: const Icon(Icons.flash_on_rounded, size: 16),
-                            label: Text(
-                              isZh
-                                  ? '国内极速 (阿里 + 腾讯 DoH)'
-                                  : 'CN Fast (AliDNS + DNSPod)',
-                              style: const TextStyle(fontSize: 12.5),
-                            ),
-                            onPressed: () => _applyPreset(
-                              presetName: isZh
-                                  ? '国内极速 (阿里 + 腾讯)'
-                                  : 'CN Fast (AliDNS + DNSPod)',
-                              upstreams: const [
-                                'https://223.5.5.5/dns-query',
-                                'https://1.12.12.12/dns-query',
-                              ],
-                              bootstraps: const [
-                                '223.5.5.5',
-                                '119.29.29.29',
-                                '223.6.6.6',
-                                '1.1.1.1',
-                                '8.8.8.8',
-                              ],
-                              fallbacks: const [
-                                'https://223.5.5.5/dns-query',
-                                'https://223.6.6.6/dns-query',
-                                'https://1.12.12.12/dns-query',
-                                'https://1.1.1.1/dns-query',
-                                'https://8.8.8.8/dns-query',
-                              ],
-                              mode: 'parallel',
-                            ),
-                          ),
-                          ActionChip(
-                            avatar: const Icon(Icons.public_rounded, size: 16),
-                            label: Text(
-                              isZh
-                                  ? '海外优选 (CF + Google + 境内政务分流)'
-                                  : 'Global Fast (CF + Google + CN Split)',
-                              style: const TextStyle(fontSize: 12.5),
-                            ),
-                            onPressed: () => _applyPreset(
-                              presetName: isZh
-                                  ? '海外优选 (CF + Google + 境内政务分流)'
-                                  : 'Global Fast (CF + Google)',
-                              upstreams: const [
-                                '[/gov.cn/edu.cn/12306.cn/]https://223.5.5.5/dns-query',
-                                '[/gov.cn/edu.cn/12306.cn/]https://1.12.12.12/dns-query',
-                                'https://1.1.1.1/dns-query',
-                                'https://1.0.0.1/dns-query',
-                                'https://8.8.8.8/dns-query',
-                                'https://9.9.9.9/dns-query',
-                              ],
-                              bootstraps: const [
-                                '1.1.1.1',
-                                '1.0.0.1',
-                                '8.8.8.8',
-                                '9.9.9.9',
-                                '223.5.5.5',
-                                '119.29.29.29',
-                              ],
-                              fallbacks: const [
-                                'https://1.1.1.1/dns-query',
-                                'https://1.0.0.1/dns-query',
-                                'https://8.8.8.8/dns-query',
-                                'https://8.8.4.4/dns-query',
-                                'https://9.9.9.9/dns-query',
-                                'https://223.5.5.5/dns-query',
-                                'https://1.12.12.12/dns-query',
-                              ],
-                              mode: 'parallel',
-                            ),
-                          ),
-                          ActionChip(
-                            avatar: const Icon(Icons.shield_outlined, size: 16),
-                            label: Text(
-                              isZh
-                                  ? '海外纯净隐私 (Quad9 + Mullvad)'
-                                  : 'Global Privacy (Quad9 + Mullvad)',
-                              style: const TextStyle(fontSize: 12.5),
-                            ),
-                            onPressed: () => _applyPreset(
-                              presetName: isZh
-                                  ? '海外纯净隐私 (Quad9 + Mullvad)'
-                                  : 'Global Privacy (Quad9 + Mullvad)',
-                              upstreams: const [
-                                'https://9.9.9.9/dns-query',
-                                'https://dns.mullvad.net/dns-query',
-                              ],
-                              bootstraps: const [
-                                '9.9.9.9',
-                                '1.1.1.1',
-                              ],
-                              mode: 'parallel',
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
                     SectionLabel(
                       label: AppLocalizations.of(context)!.upstreamDns,
                       padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),

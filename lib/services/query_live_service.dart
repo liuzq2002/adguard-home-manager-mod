@@ -12,11 +12,13 @@ class LiveQueryEvent {
 }
 
 /// 通过 root 侧 `tail -F` 监听 AdGuard Home 的 querylog 文件，把每条新查询
-/// 变成事件推给界面。拿不到 root 或找不到日志文件时，[start] 返回 false，
-/// 调用方回退到 /status 轮询。
+/// 变成事件推给界面。本项目默认运行在已授权的 root 环境。
 class QueryLiveService {
   QueryLiveService._();
   static final QueryLiveService instance = QueryLiveService._();
+
+  /// 启动瞬间 tail 可能吐出一批历史行，超过这个时间差的直接丢弃。
+  static const Duration _freshWindow = Duration(seconds: 90);
 
   static const List<String> _candidates = [
     '/data/adb/agh/bin/data/querylog.json',
@@ -28,6 +30,9 @@ class QueryLiveService {
   StreamController<LiveQueryEvent>? _controller;
   bool _starting = false;
   String? _activePath;
+
+  final Set<String> _seen = <String>{};
+  final List<String> _seenOrder = <String>[];
 
   Stream<LiveQueryEvent> get events =>
       (_controller ??= StreamController<LiveQueryEvent>.broadcast()).stream;
@@ -42,6 +47,8 @@ class QueryLiveService {
     try {
       final path = await _probePath();
       if (path == null) return false;
+      _seen.clear();
+      _seenOrder.clear();
       final proc = await Process.start('su', ['-c', 'tail -F -n 0 "$path"']);
       _proc = proc;
       _activePath = path;
@@ -97,19 +104,38 @@ class QueryLiveService {
     try {
       final decoded = jsonDecode(normalized);
       if (decoded is! Map) return;
+
       final question = decoded['question'];
       final domain = question is Map ? question['name'] as String? : null;
-      final reason = (decoded['reason'] ?? '').toString();
-      final rules = decoded['rules'];
-      final blocked =
-          reason.startsWith('Filtered') || (rules is List && rules.isNotEmpty);
+      final client = (decoded['client'] ?? '').toString();
       final time =
           DateTime.tryParse((decoded['time'] ?? '').toString()) ?? DateTime.now();
+
+      // 丢弃历史回放：只有「刚刚发生」的查询才计数
+      if (DateTime.now().difference(time).abs() > _freshWindow) return;
+
+      final key = '${time.toIso8601String()}|$domain|$client';
+      if (!_seen.add(key)) return;
+      _seenOrder.add(key);
+      if (_seenOrder.length > 2000) {
+        final oldest = _seenOrder.removeAt(0);
+        _seen.remove(oldest);
+      }
+
+      final reason = (decoded['reason'] ?? '').toString().toLowerCase();
+      final status = (decoded['status'] ?? '').toString().toLowerCase();
+      final rules = decoded['rules'];
+      final filterId = decoded['filterId'] ?? decoded['filter_id'];
+      final blocked = reason.contains('filtered') ||
+          status.contains('filtered') ||
+          (rules is List && rules.isNotEmpty) ||
+          filterId != null;
+
       _controller?.add(
         LiveQueryEvent(domain: domain, blocked: blocked, time: time),
       );
     } catch (_) {
-      // 文件里可能有半行或非 JSON 行，跳过
+      // 半行、非 JSON 行直接跳过
     }
   }
 }
