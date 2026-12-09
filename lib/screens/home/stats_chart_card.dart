@@ -1,16 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:provider/provider.dart';
 
-import 'package:adguard_home_manager/functions/number_format.dart';
-import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/services/query_live_service.dart';
 import 'package:adguard_home_manager/widgets/stats_trend_chart.dart';
 
-/// 首页趋势卡片。
-/// 优先走「真·实时」：root 下 tail 查询日志，来一条查询就把对应分钟计数 +1；
-/// 拿不到 root / 找不到日志时，回退到 /status 的统计数组 + 30 秒轮询。
+/// 首页趋势卡片（实时）。
+///
+/// 本项目默认运行在已授权的 root 环境，所以直接 root 下 `tail -F`
+/// AdGuard Home 的 querylog 文件，来一条查询就把对应分钟计数 +1；
+/// 拿不到日志时只做重连，不降级到轮询。
 class HomeStatsChartCard extends StatefulWidget {
   const HomeStatsChartCard({super.key});
 
@@ -28,12 +27,10 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
 
   StreamSubscription<LiveQueryEvent>? _sub;
   Timer? _flushTimer;
-  Timer? _pollTimer;
+  Timer? _retryTimer;
 
   bool _liveMode = false;
   bool _dirty = false;
-  bool _refreshing = false;
-  DateTime? _lastUpdated;
   DateTime _bucketStart = DateTime.now();
   final List<int> _queries = List<int>.filled(_bucketCount, 0);
   final List<int> _blocked = List<int>.filled(_bucketCount, 0);
@@ -44,7 +41,6 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _lastUpdated = DateTime.now();
     _boot();
   }
 
@@ -52,7 +48,7 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
   void dispose() {
     _sub?.cancel();
     _flushTimer?.cancel();
-    _pollTimer?.cancel();
+    _retryTimer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _live.stop();
     super.dispose();
@@ -86,11 +82,13 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
           setState(() => _dirty = false);
         }
       });
-      _pollTimer?.cancel();
+      _retryTimer?.cancel();
+      _retryTimer = null;
       setState(() {});
     } else {
       _liveMode = false;
-      _startPolling();
+      _retryTimer?.cancel();
+      _retryTimer = Timer.periodic(const Duration(seconds: 5), (_) => _boot());
       setState(() {});
     }
   }
@@ -100,28 +98,9 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
     _sub = null;
     _flushTimer?.cancel();
     _flushTimer = null;
-    _pollTimer?.cancel();
-    _pollTimer = null;
+    _retryTimer?.cancel();
+    _retryTimer = null;
     _live.stop();
-  }
-
-  void _startPolling() {
-    _pollTimer?.cancel();
-    _pollTimer = Timer.periodic(const Duration(seconds: 30), (_) => _refreshStatus());
-  }
-
-  Future<void> _refreshStatus() async {
-    if (_refreshing || !mounted) return;
-    final statusProvider = Provider.of<StatusProvider>(context, listen: false);
-    _refreshing = true;
-    try {
-      await statusProvider.getServerStatus(withLoadingIndicator: false);
-      if (mounted) setState(() => _lastUpdated = DateTime.now());
-    } catch (_) {
-      // 服务器未就绪时忽略，等下一轮
-    } finally {
-      _refreshing = false;
-    }
   }
 
   void _onEvent(LiveQueryEvent event) {
@@ -134,10 +113,10 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
       _blocked.addAll(List<int>.filled(shift, 0));
       _bucketStart = _bucketStart.add(Duration(minutes: shift));
     }
-    final index = DateTime.now().difference(_bucketStart).inMinutes.clamp(
-      0,
-      _bucketCount - 1,
-    );
+    final index = DateTime.now()
+        .difference(_bucketStart)
+        .inMinutes
+        .clamp(0, _bucketCount - 1);
     _queries[index] += 1;
     if (event.blocked) _blocked[index] += 1;
     _liveTotal += 1;
@@ -146,57 +125,15 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
   }
 
   Future<void> _manualRefresh() async {
-    if (_liveMode) {
-      await _live.stop();
-      if (!mounted) return;
-      await _boot();
-    } else {
-      await _refreshStatus();
-    }
-  }
-
-  String get _updatedText {
-    final t = _lastUpdated;
-    if (t == null) return '';
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '更新于 ${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
+    await _live.stop();
+    if (!mounted) return;
+    await _boot();
   }
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final locale = Localizations.localeOf(context).toString();
-
-    late final List<int> queries;
-    late final List<int> blocked;
-    late final String subtitle;
-    late final String totalText;
-    late final bool hasData;
-    late final String signature;
-
-    if (_liveMode) {
-      queries = List<int>.unmodifiable(_queries);
-      blocked = List<int>.unmodifiable(_blocked);
-      hasData = _liveTotal > 0;
-      subtitle = '近 60 分钟 · 实时监听查询日志';
-      totalText = '查询 $_liveTotal 次 · 拦截 $_liveBlocked 次';
-      signature = 'live';
-    } else {
-      final statusProvider = Provider.of<StatusProvider>(context);
-      final serverStatus = statusProvider.serverStatus;
-      if (serverStatus == null) return const SizedBox.shrink();
-      final stats = serverStatus.stats;
-      queries = stats.dnsQueries;
-      blocked = stats.blockedFiltering;
-      hasData = queries.length > 1 && queries.any((i) => i > 0);
-      final unit = stats.timeUnits == 'days' ? '天' : '小时';
-      final total = intFormat(stats.numDnsQueries, locale);
-      subtitle = hasData ? '近 ${queries.length} $unit · 共 $total 次查询' : '最近统计时间段内暂无查询';
-      totalText =
-          '拦截 ${intFormat(stats.numBlockedFiltering, locale)} 次';
-      signature =
-          '${queries.length}-${stats.numDnsQueries}-${stats.numBlockedFiltering}-${queries.isEmpty ? 0 : queries.last}';
-    }
+    final hasData = _liveTotal > 0;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -223,32 +160,34 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
-                            if (_liveMode) ...[
-                              const SizedBox(width: 6),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 6,
-                                  vertical: 1,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: _blockedColor.withValues(alpha: 0.12),
-                                  borderRadius: BorderRadius.circular(6),
-                                ),
-                                child: const Text(
-                                  '实时',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: _blockedColor,
-                                    fontWeight: FontWeight.w600,
-                                  ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 1,
+                              ),
+                              decoration: BoxDecoration(
+                                color: _blockedColor.withValues(alpha: 0.12),
+                                borderRadius: BorderRadius.circular(6),
+                              ),
+                              child: Text(
+                                _liveMode ? '实时' : '连接中',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: _liveMode
+                                      ? _blockedColor
+                                      : colorScheme.onSurfaceVariant,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
-                            ],
+                            ),
                           ],
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          subtitle,
+                          _liveMode
+                              ? '近 60 分钟 · 监听查询日志'
+                              : '正在等待 root 日志通道…',
                           style: TextStyle(
                             fontSize: 11.5,
                             color: colorScheme.onSurfaceVariant,
@@ -263,59 +202,44 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
                 ],
               ),
               const SizedBox(height: 14),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 300),
-                child: hasData
-                    ? StatsTrendChart(
-                        key: ValueKey(signature),
-                        queries: queries,
-                        blocked: blocked,
-                        queriesColor: _queriesColor,
-                        blockedColor: _blockedColor,
-                      )
-                    : Container(
-                        key: const ValueKey('empty'),
-                        height: 132,
-                        alignment: Alignment.center,
-                        child: Text(
-                          _liveMode ? '等待新的查询…' : '服务器暂未返回趋势数据',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-              ),
+              if (hasData)
+                StatsTrendChart(
+                  queries: List<int>.unmodifiable(_queries),
+                  blocked: List<int>.unmodifiable(_blocked),
+                  queriesColor: _queriesColor,
+                  blockedColor: _blockedColor,
+                )
+              else
+                Container(
+                  height: 132,
+                  alignment: Alignment.center,
+                  child: Text(
+                    _liveMode ? '等待新的查询…' : '未检测到查询日志，5 秒后重试',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
               const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(
                     child: Text(
-                      totalText,
+                      '查询 $_liveTotal 次 · 拦截 $_liveBlocked 次',
                       style: TextStyle(
                         fontSize: 11.5,
                         color: colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
-                  if (!_liveMode)
-                    Text(
-                      _updatedText,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: colorScheme.onSurfaceVariant.withValues(
-                          alpha: 0.8,
-                        ),
-                      ),
-                    ),
-                  const SizedBox(width: 4),
                   InkWell(
                     borderRadius: BorderRadius.circular(12),
                     onTap: _manualRefresh,
                     child: Padding(
                       padding: const EdgeInsets.all(4),
                       child: Icon(
-                        _refreshing ? Icons.sync_rounded : Icons.refresh_rounded,
+                        Icons.refresh_rounded,
                         size: 15,
                         color: colorScheme.onSurfaceVariant,
                       ),
