@@ -41,7 +41,7 @@ class GlassNavBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(margin, 0, margin, margin),
         child: FrostedSurface(
           radius: 22,
-          blur: 14,
+          blur: 10,
           opacity: 0.78,
           enabled: enableBlur,
           child: SizedBox(

@@ -19,11 +19,12 @@ class _LayoutState extends State<Layout> {
   PageController? _pageController;
   int _index = 0;
   int _screenCount = 0;
-  bool _scrolling = false;
+  final ValueNotifier<bool> _scrolling = ValueNotifier<bool>(false);
 
   @override
   void dispose() {
     _pageController?.dispose();
+    _scrolling.dispose();
     super.dispose();
   }
 
@@ -99,9 +100,9 @@ class _LayoutState extends State<Layout> {
           child: NotificationListener<ScrollNotification>(
             onNotification: (notification) {
               if (notification is ScrollStartNotification) {
-                if (!_scrolling) setState(() => _scrolling = true);
+                _scrolling.value = true;
               } else if (notification is ScrollEndNotification) {
-                if (_scrolling) setState(() => _scrolling = false);
+                _scrolling.value = false;
               }
               return false;
             },
@@ -124,8 +125,10 @@ class _LayoutState extends State<Layout> {
           ),
         ),
         bottomNavigationBar: RepaintBoundary(
-          child: GlassNavBar(
-          enableBlur: !_scrolling,
+          child: ValueListenableBuilder<bool>(
+            valueListenable: _scrolling,
+            builder: (context, scrolling, _) => GlassNavBar(
+          enableBlur: !scrolling,
           items: [
             for (final entry in screens.asMap().entries)
               GlassNavItem(
@@ -146,6 +149,7 @@ class _LayoutState extends State<Layout> {
                 },
               ),
           ],
+          ),
           ),
         ),
       ),
