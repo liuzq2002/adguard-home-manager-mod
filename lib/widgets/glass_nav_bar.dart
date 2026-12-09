@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
 
-import 'package:adguard_home_manager/widgets/frosted_surface.dart';
+import 'package:flutter/material.dart';
 
 class GlassNavItem {
   final IconData icon;
@@ -16,12 +16,14 @@ class GlassNavItem {
   });
 }
 
-/// HyperOS 风格的悬浮毛玻璃底栏。
+/// HyperOS 风格的悬浮「液态玻璃」底栏。
 ///
-/// 优化思路参考小米的做法：
-/// - 只在底栏这一条窄区域做 BackdropFilter，模糊面积小，合成开销可控；
-/// - 底栏是悬浮胶囊而不是整条通栏，露出的内容更少，掉帧更不明显；
-/// - 系统开启「减少动态效果」时退回纯色，彻底不做模糊。
+/// 性能取舍（参考 BakaSU / miuix 的做法，去掉重活）：
+/// - 模糊只覆盖这条窄栏，sigma 固定 8，合成面积小；
+/// - 高光、内阴影、抬升阴影全部用 CustomPainter/BoxShadow 画，不引入额外图层；
+/// - 不做实时折射（需要 shader 抓屏），改用「上缘高光 + 下缘内阴影 + 渐变」
+///   模拟玻璃厚度，视觉接近但开销恒定；
+/// - 滑动页面时由外层关闭模糊，进一步省 GPU。
 class GlassNavBar extends StatelessWidget {
   final List<GlassNavItem> items;
   final bool enableBlur;
@@ -30,58 +32,130 @@ class GlassNavBar extends StatelessWidget {
 
   static const double height = 64;
   static const double margin = 12;
+  static const double radius = 22;
 
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    final glass = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? [
+                  colorScheme.surface.withValues(alpha: 0.74),
+                  colorScheme.surface.withValues(alpha: 0.58),
+                ]
+              : [
+                  Colors.white.withValues(alpha: 0.78),
+                  Colors.white.withValues(alpha: 0.56),
+                ],
+        ),
+        borderRadius: BorderRadius.circular(radius),
+      ),
+      child: SizedBox(
+        height: height,
+        child: Row(
+          children: [
+            for (final item in items)
+              Expanded(
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(18),
+                  onTap: item.onTap,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      // 选中态的柔和光晕，比整块胶囊更轻
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        width: 34,
+                        height: 26,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(13),
+                          gradient: item.selected
+                              ? RadialGradient(
+                                  colors: [
+                                    colorScheme.primary.withValues(alpha: 0.20),
+                                    colorScheme.primary.withValues(alpha: 0.0),
+                                  ],
+                                )
+                              : null,
+                        ),
+                        child: Icon(
+                          item.icon,
+                          size: 21,
+                          color: item.selected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: item.selected
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                          color: item.selected
+                              ? colorScheme.primary
+                              : colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
 
     return SafeArea(
       top: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(margin, 0, margin, margin),
-        child: FrostedSurface(
-          radius: 22,
-          blur: 10,
-          opacity: 0.78,
-          enabled: enableBlur,
-          child: SizedBox(
-            height: height,
-            child: Row(
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(radius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: dark ? 0.34 : 0.10),
+                blurRadius: 20,
+                spreadRadius: -4,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(radius),
+            child: Stack(
               children: [
-                for (final item in items)
-                  Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: item.onTap,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            item.icon,
-                            size: 22,
-                            color: item.selected
-                                ? colorScheme.primary
-                                : colorScheme.onSurfaceVariant,
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: item.selected
-                                  ? FontWeight.w600
-                                  : FontWeight.w400,
-                              color: item.selected
-                                  ? colorScheme.primary
-                                  : colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                        ],
+                if (enableBlur)
+                  Positioned.fill(
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                glass,
+                // 玻璃厚度感：上缘高光 + 下缘内阴影
+                Positioned.fill(
+                  child: IgnorePointer(
+                    child: CustomPaint(
+                      painter: _GlassEdgePainter(
+                        radius: radius,
+                        dark: dark,
                       ),
                     ),
                   ),
+                ),
               ],
             ),
           ),
@@ -89,4 +163,51 @@ class GlassNavBar extends StatelessWidget {
       ),
     );
   }
+}
+
+class _GlassEdgePainter extends CustomPainter {
+  final double radius;
+  final bool dark;
+
+  _GlassEdgePainter({required this.radius, required this.dark});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(radius),
+    );
+
+    // 上缘高光
+    final highlight = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.center,
+        colors: [
+          Colors.white.withValues(alpha: dark ? 0.20 : 0.85),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(rect.outerRect);
+    canvas.drawRRect(rect.deflate(0.6), highlight);
+
+    // 下缘内阴影 + 外描边
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1
+      ..shader = LinearGradient(
+        begin: Alignment.center,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.black.withValues(alpha: 0.0),
+          Colors.black.withValues(alpha: dark ? 0.28 : 0.10),
+        ],
+      ).createShader(rect.outerRect);
+    canvas.drawRRect(rect.deflate(0.5), edge);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GlassEdgePainter old) =>
+      old.radius != radius || old.dark != dark;
 }

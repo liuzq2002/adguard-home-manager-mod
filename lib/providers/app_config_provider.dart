@@ -20,6 +20,8 @@ class AppConfigProvider with ChangeNotifier {
   String _moduleHttpAddress = '';
   String _wallpaperMode = 'none'; // none | custom | system
   String? _wallpaperPath;
+  double _wallpaperBlur = 0; // 0..24
+  double _wallpaperDim = 0.55; // 0..0.9
 
   final bool useThemeColorForStatus = false;
 
@@ -53,12 +55,28 @@ class AppConfigProvider with ChangeNotifier {
 
   String? get wallpaperPath => _wallpaperPath;
 
+  double get wallpaperBlur => _wallpaperBlur;
+
+  double get wallpaperDim => _wallpaperDim;
+
   void setSelectedFiltersTab(int tab, {bool notify = false}) {
     if (_selectedFiltersTab == tab) return;
     _selectedFiltersTab = tab;
     if (notify) {
       notifyListeners();
     }
+  }
+
+  Future<void> setWallpaperTuning({double? blur, double? dim}) async {
+    if (blur != null) {
+      _wallpaperBlur = blur.clamp(0, 24).toDouble();
+      await sharedPreferencesInstance.setDouble('wallpaperBlur', _wallpaperBlur);
+    }
+    if (dim != null) {
+      _wallpaperDim = dim.clamp(0, 0.9).toDouble();
+      await sharedPreferencesInstance.setDouble('wallpaperDim', _wallpaperDim);
+    }
+    notifyListeners();
   }
 
   Future<bool> setWallpaper({required String mode, String? path}) async {
@@ -148,5 +166,7 @@ class AppConfigProvider with ChangeNotifier {
     _wallpaperMode =
         sharedPreferencesInstance.getString('wallpaperMode') ?? 'none';
     _wallpaperPath = sharedPreferencesInstance.getString('wallpaperPath');
+    _wallpaperBlur = sharedPreferencesInstance.getDouble('wallpaperBlur') ?? 0;
+    _wallpaperDim = sharedPreferencesInstance.getDouble('wallpaperDim') ?? 0.55;
   }
 }

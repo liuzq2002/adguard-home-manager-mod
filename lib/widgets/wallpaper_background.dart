@@ -1,11 +1,12 @@
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 
-/// 应用壁纸背景：支持「跟随桌面」和「自定义图片」。
+/// 应用壁纸背景：支持「跟随桌面」和「自定义图片」，模糊与压暗可调。
 /// 没有壁纸时直接返回子组件，零额外绘制。
 class WallpaperBackground extends StatelessWidget {
   final Widget child;
@@ -28,20 +29,33 @@ class WallpaperBackground extends StatelessWidget {
     }
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blur = appConfigProvider.wallpaperBlur;
+    final dim = appConfigProvider.wallpaperDim;
+
     // 压暗壁纸，保证文字和卡片可读
     final scrim = isDark
-        ? Colors.black.withValues(alpha: 0.62)
-        : Colors.white.withValues(alpha: 0.60);
+        ? Colors.black.withValues(alpha: dim)
+        : Colors.white.withValues(alpha: dim);
+
+    Widget image = Image.file(
+      file,
+      fit: BoxFit.cover,
+      gaplessPlayback: true,
+      errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+    );
+
+    if (blur > 0.1) {
+      // ImageFiltered 会把结果缓存成独立图层，静态壁纸只算一次，滑动不复算
+      image = ImageFiltered(
+        imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+        child: image,
+      );
+    }
 
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.file(
-          file,
-          fit: BoxFit.cover,
-          gaplessPlayback: true,
-          errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-        ),
+        RepaintBoundary(child: image),
         ColoredBox(color: scrim),
         child,
       ],

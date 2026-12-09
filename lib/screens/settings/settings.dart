@@ -311,6 +311,83 @@ class _SettingsWidgetState extends State<Settings> {
     assert(isDark || !isDark);
   }
 
+  Future<void> _showWallpaperTuningSheet(bool isZh) async {
+    final appConfigProvider =
+        Provider.of<AppConfigProvider>(context, listen: false);
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withValues(alpha: 0.35),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheetState) {
+          final blur = appConfigProvider.wallpaperBlur;
+          final dim = appConfigProvider.wallpaperDim;
+          return SafeArea(
+            child: Container(
+              margin: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              decoration: BoxDecoration(
+                color: Theme.of(ctx).colorScheme.surface,
+                borderRadius: BorderRadius.circular(22),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    isZh ? '背景模糊与压暗' : 'Background blur & dim',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isZh ? '模糊 ${blur.toStringAsFixed(0)}' : 'Blur ${blur.toStringAsFixed(0)}',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Slider(
+                    value: blur.clamp(0, 24),
+                    max: 24,
+                    divisions: 24,
+                    onChanged: (v) {
+                      appConfigProvider.setWallpaperTuning(blur: v);
+                      setSheetState(() {});
+                    },
+                  ),
+                  Text(
+                    isZh
+                        ? '压暗 ${(dim * 100).toStringAsFixed(0)}%'
+                        : 'Dim ${(dim * 100).toStringAsFixed(0)}%',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  Slider(
+                    value: dim.clamp(0, 0.9),
+                    max: 0.9,
+                    divisions: 18,
+                    onChanged: (v) {
+                      appConfigProvider.setWallpaperTuning(dim: v);
+                      setSheetState(() {});
+                    },
+                  ),
+                  const SizedBox(height: 4),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(ctx),
+                      child: Text(isZh ? '完成' : 'Done'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> _showProxyUrlModal(bool isZh) async {
     final editController = TextEditingController(text: _proxyUrlController.text);
     final result = await showDialog<String>(
@@ -537,6 +614,16 @@ class _SettingsWidgetState extends State<Settings> {
             onTap: () => _showWallpaperSheet(isZh),
             trailing: const Icon(Icons.chevron_right_rounded),
           ),
+          if (appConfigProvider.wallpaperMode != 'none')
+            CustomListTile(
+              icon: Icons.blur_on_rounded,
+              title: isZh ? '背景模糊与压暗' : 'Background blur & dim',
+              subtitle: isZh
+                  ? '模糊 ${appConfigProvider.wallpaperBlur.toStringAsFixed(0)} · 压暗 ${(appConfigProvider.wallpaperDim * 100).toStringAsFixed(0)}%'
+                  : 'Blur ${appConfigProvider.wallpaperBlur.toStringAsFixed(0)} · Dim ${(appConfigProvider.wallpaperDim * 100).toStringAsFixed(0)}%',
+              onTap: () => _showWallpaperTuningSheet(isZh),
+              trailing: const Icon(Icons.chevron_right_rounded),
+            ),
           SectionLabel(label: isZh ? '模块与核心' : 'Module & Core'),
           CustomListTile(
             icon: Icons.health_and_safety_rounded,
