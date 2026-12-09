@@ -15,9 +15,7 @@ import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
-import android.app.Activity
 import android.app.WallpaperManager
-import android.content.Intent
 import android.graphics.drawable.BitmapDrawable
 import java.io.File
 import java.io.FileOutputStream
@@ -27,8 +25,6 @@ class MainActivity: FlutterActivity() {
     private val channelName = "com.jgeek00.adguard_home_manager/locale"
     private val localNetworkChannelName = "com.jgeek00.adguard_home_manager/local_network"
     private val wallpaperChannelName = "com.jgeek00.adguard_home_manager/wallpaper"
-    private val pickImageRequestCode = 0x5101
-    private var pendingPickResult: MethodChannel.Result? = null
     private val installedAppsChannelName = "com.jgeek00.adguard_home_manager/installed_apps"
 
     // String literal on purpose: the constant only exists in API 37 SDK and
@@ -50,38 +46,6 @@ class MainActivity: FlutterActivity() {
             this,
             ComponentName(this, AdGuardTileService::class.java)
         )
-    }
-
-    override fun onActivityResult(
-        requestCode: Int,
-        resultCode: Int,
-        data: Intent?,
-    ) {
-        if (requestCode == pickImageRequestCode) {
-            val pending = pendingPickResult
-            pendingPickResult = null
-            val uri = data?.data
-            if (resultCode != Activity.RESULT_OK || uri == null || pending == null) {
-                pending?.success(null)
-                return
-            }
-            Thread {
-                try {
-                    val input = contentResolver.openInputStream(uri)
-                        ?: throw IllegalStateException("open stream failed")
-                    val target = File(cacheDir, "custom_wallpaper.jpg")
-                    FileOutputStream(target).use { output ->
-                        input.copyTo(output, 8 * 1024)
-                    }
-                    input.close()
-                    runOnUiThread { pending.success(target.absolutePath) }
-                } catch (t: Throwable) {
-                    runOnUiThread { pending.error("PICK_FAILED", t.message, null) }
-                }
-            }.start()
-            return
-        }
-        super.onActivityResult(requestCode, resultCode, data)
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -166,23 +130,6 @@ class MainActivity: FlutterActivity() {
                         }
                     }
                 }.start()
-                "pickImage" -> {
-                    pendingPickResult?.success(null)
-                    pendingPickResult = result
-                    try {
-                        val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-                            type = "image/*"
-                            addCategory(Intent.CATEGORY_OPENABLE)
-                        }
-                        startActivityForResult(
-                            Intent.createChooser(intent, "选择壁纸"),
-                            pickImageRequestCode,
-                        )
-                    } catch (t: Throwable) {
-                        pendingPickResult = null
-                        result.error("PICK_FAILED", t.message, null)
-                    }
-                }
                 else -> result.notImplemented()
             }
         }
