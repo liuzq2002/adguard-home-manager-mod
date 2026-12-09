@@ -108,8 +108,6 @@ class _LayoutState extends State<Layout> {
               parent: ClampingScrollPhysics(),
             ),
             allowImplicitScrolling: true,
-            // 预先构建相邻页，首次滑到日志/过滤器不再现场 build
-            cacheExtent: 1200,
             onPageChanged: (index) {
               _index = index;
               appConfigProvider.setSelectedScreen(index);
