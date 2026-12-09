@@ -1,11 +1,18 @@
-name: Build APK (artifact only)
+name: Build APK
 
-# 只编译、不发布：用于测试分支上的改动，产物挂在 Actions artifacts 里。
+# 每次提交都编译一个可直接安装的 release APK，产物在 Actions 的 Artifacts 里。
+# 不建 Release、不动 tag。
 on:
+  push:
+    branches: ['**']
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -42,14 +49,24 @@ jobs:
             exit 1
           fi
 
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
       - name: Build release APK (arm64)
         run: |
           flutter pub get
           flutter build apk --release --target-platform android-arm64
 
+      - name: Rename artifact
+        run: |
+          mkdir -p out
+          SAFE_REF="$(echo "$GITHUB_REF_NAME" | tr '/' '-')"
+          cp build/app/outputs/flutter-apk/app-release.apk \
+             "out/adguard-home-manager-mod-${SAFE_REF}-${GITHUB_SHA:0:7}.apk"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: adguard-home-manager-mod-test
-          path: build/app/outputs/flutter-apk/app-release.apk
+          name: apk-${{ github.run_number }}
+          path: out/*.apk
           if-no-files-found: error
