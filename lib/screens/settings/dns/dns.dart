@@ -194,6 +194,7 @@ class _DnsSettingsState extends State<DnsSettings> {
         .startsWith('zh');
 
     return Scaffold(
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.dnsSettings),
         actions: [
