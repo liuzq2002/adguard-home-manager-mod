@@ -18,7 +18,7 @@ class GlassBarBackdrop extends StatelessWidget {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return RepaintBoundary(
       child: ClipRect(
-        child: BackdropFilter(
+        child: BackdropFilter.grouped(
           filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
           child: DecoratedBox(
             decoration: BoxDecoration(

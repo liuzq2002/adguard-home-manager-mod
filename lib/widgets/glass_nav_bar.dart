@@ -311,7 +311,7 @@ class _GlassLayerState extends State<_GlassLayer>
               inner: ImageFilter.matrix(zoom.storage),
             );
 
-            return BackdropFilter(
+            return BackdropFilter.grouped(
               filter: filter,
               child: DecoratedBox(
                 decoration: BoxDecoration(

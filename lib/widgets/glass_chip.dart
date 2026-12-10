@@ -29,7 +29,7 @@ class GlassChip extends StatelessWidget {
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(20),
-      child: BackdropFilter(
+      child: BackdropFilter.grouped(
         filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
         child: Material(
           color: selected

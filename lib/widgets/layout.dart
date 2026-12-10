@@ -99,8 +99,10 @@ class _LayoutState extends State<Layout> {
         GlassNavBar.height +
         GlassNavBar.margin * 2;
 
+    // 所有玻璃层共享同一份背景快照，避免每个胶囊/按钮各抓一次屏
     return OverlayStyle(
-      child: Scaffold(
+      child: BackdropGroup(
+        child: Scaffold(
         extendBody: true,
         body: MediaQuery(
           data: mediaQuery.copyWith(
@@ -132,6 +134,7 @@ class _LayoutState extends State<Layout> {
               ),
           ],
           ),
+        ),
         ),
       ),
     );
