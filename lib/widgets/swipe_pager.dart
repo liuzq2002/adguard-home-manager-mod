@@ -23,18 +23,18 @@ class _SwipePagerState extends State<SwipePager>
   /// 当前位置，用 ValueNotifier 避免拖动时 setState 重建整棵树
   final ValueNotifier<double> _pos = ValueNotifier<double>(0);
   late AnimationController _anim;
-  double _animFrom = 0;
-  double _animTo = 0;
+  double _width = 1;
   bool _dragging = false;
 
   @override
   void initState() {
     super.initState();
     _pos.value = widget.index.toDouble();
-    _anim = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 320),
-    )..addListener(_tick);
+    _anim = AnimationController.unbounded(vsync: this)
+      ..addListener(() {
+        final maxPos = (widget.children.length - 1).toDouble();
+        _pos.value = _anim.value.clamp(0.0, maxPos);
+      });
   }
 
   @override
@@ -45,20 +45,16 @@ class _SwipePagerState extends State<SwipePager>
     }
   }
 
-  void _tick() {
-    final t = Curves.easeOutCubic.transform(_anim.value);
-    _pos.value = _animFrom + (_animTo - _animFrom) * t;
-  }
-
-  void _animateTo(double target) {
-    final distance = (target - _pos.value).abs();
-    // 时长随剩余距离变化：近距离快速收尾、远距离稍慢，避免"猛吸"感
-    _anim.duration = Duration(
-      milliseconds: (150 + 200 * distance).round().clamp(120, 380),
+  /// 用弹簧模拟吸附：初速度取手指离手速度，减速自然、没有固定"猛吸"
+  void _animateTo(double target, {double velocityPages = 0}) {
+    _anim.animateWith(
+      SpringSimulation(
+        const SpringDescription(mass: 1, stiffness: 140, damping: 26),
+        _pos.value,
+        target,
+        velocityPages,
+      ),
     );
-    _animFrom = _pos.value;
-    _animTo = target;
-    _anim.forward(from: 0);
   }
 
   @override
@@ -88,7 +84,10 @@ class _SwipePagerState extends State<SwipePager>
     }
 
     target = target.clamp(0, maxPos);
-    _animateTo(target.toDouble());
+    _animateTo(
+      target.toDouble(),
+      velocityPages: -velocity / (_width <= 0 ? 1 : _width),
+    );
     if (target != widget.index) widget.onIndexChanged(target);
   }
 
@@ -97,6 +96,7 @@ class _SwipePagerState extends State<SwipePager>
     return LayoutBuilder(
       builder: (context, constraints) {
         final width = constraints.maxWidth;
+        _width = width;
         return GestureDetector(
           behavior: HitTestBehavior.deferToChild,
           onHorizontalDragStart: (_) {
