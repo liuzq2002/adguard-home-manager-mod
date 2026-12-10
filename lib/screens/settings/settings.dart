@@ -119,115 +119,123 @@ class _SettingsWidgetState extends State<Settings> {
 
     showDialog(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModalState) {
-            return ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 300, maxHeight: 300),
-              child: GlassDialogFrame(
-              child: glassAlertDialog(
-              title: Text(isZh ? '模块自检与运行日志' : 'Module Diagnostics & Logs'),
-              content: SizedBox(
-                width: 300,
-                height: 150,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _buildDiagSummary(
-                          appConfigProvider.moduleHttpAddress, isZh),
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: (_diag['running'] == true &&
-                                _diag['natOk'] == true)
-                            ? Colors.green
-                            : Colors.orange,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      builder: (ctx) => Dialog(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 36, vertical: 80),
+        child: GlassDialogFrame(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 320),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
+              child: StatefulBuilder(
+                builder: (ctx, setModalState) {
+                  final colorScheme = Theme.of(ctx).colorScheme;
+                  final healthy = _diag['running'] == true && _diag['natOk'] == true;
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        isZh ? '模块自检与运行日志' : 'Module Diagnostics',
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Container(
-                      height: 120,
-                      width: double.maxFinite,
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(
-                        color: Theme.of(ctx)
-                            .colorScheme
-                            .surfaceContainerHighest
-                            .withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(10),
+                      const SizedBox(height: 8),
+                      Text(
+                        _buildDiagSummary(
+                          appConfigProvider.moduleHttpAddress,
+                          isZh,
+                        ),
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w500,
+                          color: healthy ? Colors.green : Colors.orange,
+                        ),
                       ),
-                      child: SingleChildScrollView(
-                        reverse: true,
-                        child: SelectableText(
-                          logs.isEmpty
-                              ? (isZh
-                                  ? '暂无日志记录（/data/adb/agh/agh.log 为空）'
-                                  : 'No logs found (/data/adb/agh/agh.log is empty)')
-                              : logs,
-                          style: const TextStyle(
-                            fontFamily: 'monospace',
-                            fontSize: 12,
+                      const SizedBox(height: 10),
+                      Container(
+                        height: 150,
+                        width: double.maxFinite,
+                        padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: SingleChildScrollView(
+                          reverse: true,
+                          child: SelectableText(
+                            logs.isEmpty
+                                ? (isZh ? '暂无日志' : 'No logs')
+                                : logs,
+                            style: const TextStyle(
+                              fontFamily: 'monospace',
+                              fontSize: 11.5,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 4,
+                        children: [
+                          TextButton(
+                            onPressed: () async {
+                              final ok = await service.reloadFirewallRules();
+                              await Future.delayed(const Duration(seconds: 2));
+                              await _loadDiagnostics(forceRefresh: true);
+                              logs = await service.readModuleLogs(maxLines: 150);
+                              setModalState(() {});
+                              if (mounted) {
+                                showSnackbar(
+                                  appConfigProvider: appConfigProvider,
+                                  label: ok
+                                      ? (isZh ? '已重载防火墙规则' : 'Rules reloaded')
+                                      : (isZh ? '重载失败' : 'Reload failed'),
+                                  color: ok ? Colors.green : Colors.red,
+                                );
+                              }
+                            },
+                            child: Text(isZh ? '重载规则' : 'Reload'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await service.clearModuleLogs();
+                              logs = '';
+                              setModalState(() {});
+                            },
+                            child: Text(isZh ? '清空' : 'Clear'),
+                          ),
+                          TextButton(
+                            onPressed: () async {
+                              await _loadDiagnostics(forceRefresh: true);
+                              logs = await service.readModuleLogs(maxLines: 150);
+                              setModalState(() {});
+                            },
+                            child: Text(isZh ? '刷新' : 'Refresh'),
+                          ),
+                        ],
+                      ),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: FilledButton(
+                          onPressed: () => Navigator.of(ctx).pop(),
+                          child: Text(isZh ? '关闭' : 'Close'),
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
-              actions: [
-                TextButton(
-                  onPressed: () async {
-                    final ok = await service.reloadFirewallRules();
-                    await Future.delayed(const Duration(seconds: 2));
-                    await _loadDiagnostics(forceRefresh: true);
-                    logs = await service.readModuleLogs(maxLines: 150);
-                    setModalState(() {});
-                    if (mounted) {
-                      showSnackbar(
-                        appConfigProvider: appConfigProvider,
-                        label: ok
-                            ? (isZh
-                                ? '已触发防火墙与守护规则重载'
-                                : 'Firewall & daemon rules reloaded')
-                            : (isZh
-                                ? '重载失败，请检查 Root 权限'
-                                : 'Reload failed, please check Root access'),
-                        color: ok ? Colors.green : Colors.red,
-                      );
-                    }
-                  },
-                  child: Text(isZh ? '重载防火墙规则' : 'Reload Firewall'),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    await service.clearModuleLogs();
-                    logs = '';
-                    setModalState(() {});
-                  },
-                  child: Text(isZh ? '清空日志' : 'Clear'),
-                ),
-                TextButton(
-                  onPressed: () async {
-                    await _loadDiagnostics(forceRefresh: true);
-                    logs = await service.readModuleLogs(maxLines: 150);
-                    setModalState(() {});
-                  },
-                  child: Text(isZh ? '刷新' : 'Refresh'),
-                ),
-                FilledButton(
-                  onPressed: () => Navigator.of(ctx).pop(),
-                  child: Text(isZh ? '关闭' : 'Close'),
-                ),
-              ],
-              ),
-              ),
-            );
-          },
-        );
-      },
+            ),
+          ),
+        ),
+      ),
     );
   }
 
