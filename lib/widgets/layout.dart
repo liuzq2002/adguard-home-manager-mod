@@ -71,7 +71,9 @@ class _LayoutState extends State<Layout> {
       _pageController = null;
       // 只在页数变化时重建页面列表，切页时复用同一批 widget，避免整棵子树重建
       _pages = [
-        for (final screen in screens) RepaintBoundary(child: screen.child),
+        for (final screen in screens)
+          // 访问过的页面保活：切回时零重建；没访问过的页面不占内存
+          _KeepAlivePage(child: RepaintBoundary(child: screen.child)),
       ];
     }
 
@@ -151,5 +153,28 @@ class _LayoutState extends State<Layout> {
         ),
       ),
     );
+  }
+}
+
+/// 让 PageView 中的页面在被访问过后保留状态，避免来回切换时反复重建。
+/// 只对访问过的页面生效，因此不会像全量常驻那样一次性吃满内存。
+class _KeepAlivePage extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAlivePage({required this.child});
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
