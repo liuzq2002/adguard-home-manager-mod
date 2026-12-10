@@ -124,12 +124,12 @@ class _SettingsWidgetState extends State<Settings> {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             return ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
+              constraints: const BoxConstraints(maxWidth: 340, maxHeight: 400),
               child: GlassDialogFrame(
               child: glassAlertDialog(
               title: Text(isZh ? '模块自检与运行日志' : 'Module Diagnostics & Logs'),
               content: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 380),
+                constraints: const BoxConstraints(maxWidth: 380, maxHeight: 240),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +148,7 @@ class _SettingsWidgetState extends State<Settings> {
                     ),
                     const SizedBox(height: 12),
                     Container(
-                      height: 170,
+                      height: 150,
                       width: double.maxFinite,
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
