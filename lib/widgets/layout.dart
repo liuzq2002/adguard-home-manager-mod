@@ -74,7 +74,7 @@ class _LayoutState extends State<Layout> {
                 for (final entry in screens.asMap().entries)
                   GlassNavItem(
                     icon: entry.value.icon,
-                    label: translatedName(entry.value.name),
+                    label: _label(entry.value.name, l10n),
                     selected: currentIndex == entry.key,
                     onTap: () =>
                         appConfigProvider.setSelectedScreen(entry.key),
@@ -85,5 +85,20 @@ class _LayoutState extends State<Layout> {
         ),
       ),
     );
+  }
+}
+
+String _label(String name, AppLocalizations l10n) {
+  switch (name) {
+    case 'home':
+      return l10n.home;
+    case 'logs':
+      return l10n.logs;
+    case 'filters':
+      return l10n.filters;
+    case 'settings':
+      return l10n.settings;
+    default:
+      return name;
   }
 }
