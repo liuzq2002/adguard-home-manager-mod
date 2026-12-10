@@ -20,6 +20,7 @@ import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/models/filtering.dart';
 import 'package:adguard_home_manager/widgets/glass_page.dart';
+import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
 
 class ListDetailsScreen extends StatefulWidget {
   final int listId;
@@ -200,6 +201,8 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
       return Dialog.fullscreen(
         child: GlassPage(child: Scaffold(
           appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            flexibleSpace: const GlassBarBackdrop(),
             title: Text(AppLocalizations.of(context)!.listDetails),
             actions: list != null 
               ? [
