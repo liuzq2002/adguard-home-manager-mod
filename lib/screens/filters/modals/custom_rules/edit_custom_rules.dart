@@ -87,6 +87,7 @@ class _EditCustomRulesState extends State<EditCustomRules> {
             )
           ),
         ),
+        ),
       );
     }
     else {
@@ -142,7 +143,6 @@ class _EditCustomRulesState extends State<EditCustomRules> {
               )
             ],
           ),
-        ),
         ),
       );
     }
