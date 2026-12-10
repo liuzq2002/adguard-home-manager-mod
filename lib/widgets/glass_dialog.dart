@@ -15,7 +15,7 @@ class GlassDialogFrame extends StatelessWidget {
     required this.child,
     this.radius = 28,
     this.blur = 18,
-    this.opacity = 0.82,
+    this.opacity = 0.62,
   });
 
   @override

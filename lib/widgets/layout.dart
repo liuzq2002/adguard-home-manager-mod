@@ -103,6 +103,7 @@ class _LayoutState extends State<Layout> {
     return OverlayStyle(
       child: BackdropGroup(
         child: Scaffold(
+          backgroundColor: Colors.transparent,
         extendBody: true,
         body: MediaQuery(
           data: mediaQuery.copyWith(
