@@ -16,6 +16,8 @@ import 'package:adguard_home_manager/models/filtering.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/constants/enums.dart';
 import 'package:adguard_home_manager/providers/filtering_provider.dart';
+import 'package:adguard_home_manager/widgets/glass_chip.dart';
+import 'package:adguard_home_manager/widgets/glass_fab.dart';
 
 class CustomRulesList extends StatefulWidget {
   final LoadStatus loadStatus;
@@ -203,17 +205,10 @@ class _CustomRulesListState extends State<CustomRulesList>
             final selected = _ruleFilter == c.key;
             return Padding(
               padding: const EdgeInsets.only(right: 8),
-              child: ChoiceChip(
-                label: Text(
-                  c.label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                  ),
-                ),
+              child: GlassChip(
+                label: c.label,
                 selected: selected,
-                visualDensity: VisualDensity.compact,
-                onSelected: (_) => setState(() {
+                onTap: () => setState(() {
                   _ruleFilter = c.key;
                   _pagedLimit = _initialPageSize;
                 }),
@@ -370,16 +365,16 @@ class _CustomRulesListState extends State<CustomRulesList>
       },
       fab: Column(
         children: [
-          FloatingActionButton.small(
-            heroTag: 'custom_rules_sort_fab',
+          GlassFab(
+            size: 44,
             onPressed: showSortingMethodModal,
             child: const Icon(Icons.sort_rounded),
           ),
           const SizedBox(height: 16),
           AddFiltersButton(
             type: 'edit_custom_rule',
-            widget: (fn) => FloatingActionButton.small(
-              heroTag: 'custom_rules_edit_fab',
+            widget: (fn) => GlassFab(
+              size: 44,
               onPressed: fn,
               child: const Icon(Icons.edit_rounded),
             ),
@@ -387,8 +382,8 @@ class _CustomRulesListState extends State<CustomRulesList>
           const SizedBox(height: 16),
           AddFiltersButton(
             type: 'add_custom_rule',
-            widget: (fn) => FloatingActionButton(
-              heroTag: 'custom_rules_add_fab',
+            widget: (fn) => GlassFab(
+              size: 56,
               onPressed: fn,
               child: const Icon(Icons.add),
             ),

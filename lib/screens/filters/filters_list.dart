@@ -17,6 +17,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/providers/filtering_provider.dart';
 import 'package:adguard_home_manager/models/filtering.dart';
+import 'package:adguard_home_manager/widgets/glass_fab.dart';
 
 class FiltersList extends StatefulWidget {
   final LoadStatus loadStatus;
@@ -212,8 +213,8 @@ class _FiltersListState extends State<FiltersList>
       },
       fab: AddFiltersButton(
         type: widget.type,
-        widget: (fn) => FloatingActionButton(
-          heroTag: 'filters_add_fab_${widget.type}',
+        widget: (fn) => GlassFab(
+          size: 56,
           onPressed: fn,
           child: const Icon(Icons.add),
         ),
