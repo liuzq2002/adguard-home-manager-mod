@@ -4,6 +4,7 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/providers/filtering_provider.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
+import 'package:adguard_home_manager/widgets/glass_page.dart';
 
 class EditCustomRules extends StatefulWidget {
   final bool fullScreen;
@@ -37,9 +38,7 @@ class _EditCustomRulesState extends State<EditCustomRules> {
     if (widget.fullScreen == true) {
       return Dialog.fullscreen(
         backgroundColor: Colors.transparent,
-        child: GlassDialogFrame(
-        radius: 0,
-        opacity: 0.90,
+        child: GlassPage(
         child: Material(
           color: Colors.transparent,
           child: NestedScrollView(
