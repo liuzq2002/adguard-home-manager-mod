@@ -4,7 +4,6 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/widgets/system_ui_overlay_style.dart';
 import 'package:adguard_home_manager/widgets/glass_nav_bar.dart';
-import 'package:adguard_home_manager/widgets/swipe_pager.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
@@ -18,8 +17,52 @@ class Layout extends StatefulWidget {
 }
 
 class _LayoutState extends State<Layout> {
+  PageController? _pageController;
+  int _index = 0;
   int _screenCount = 0;
   List<Widget> _pages = const [];
+
+  @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  void _ensureController(int index) {
+    if (_pageController == null) {
+      _pageController = PageController(initialPage: index);
+      _index = index;
+      return;
+    }
+    if (_index != index) {
+      _index = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = _pageController;
+        if (controller != null && controller.hasClients) {
+          controller.animateToPage(
+            index,
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
+    }
+  }
+
+  void _select(int index) {
+    final appConfigProvider =
+        Provider.of<AppConfigProvider>(context, listen: false);
+    appConfigProvider.setSelectedScreen(index);
+    _index = index;
+    final controller = _pageController;
+    if (controller != null && controller.hasClients) {
+      controller.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutCubic,
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -38,14 +81,17 @@ class _LayoutState extends State<Layout> {
 
     if (screens.length != _screenCount) {
       _screenCount = screens.length;
-      // 页面列表只构建一次，切换时复用同一批 widget
+      _pageController?.dispose();
+      _pageController = null;
       _pages = [
-        for (final screen in screens) screen.child,
+        for (final screen in screens)
+          _KeepAlivePage(child: RepaintBoundary(child: screen.child)),
       ];
     }
 
     final currentIndex =
         selectedScreen < screens.length ? selectedScreen : 0;
+    _ensureController(currentIndex);
 
     final mediaQuery = MediaQuery.of(context);
     final bottomInset = mediaQuery.padding.bottom +
@@ -61,11 +107,18 @@ class _LayoutState extends State<Layout> {
             data: mediaQuery.copyWith(
               padding: mediaQuery.padding.copyWith(bottom: bottomInset),
             ),
-            child: SwipePager(
+            child: PageView(
+              controller: _pageController,
+              // 跟手的原生分页：clamping + 吸附 + fling
+              physics: const PageScrollPhysics(
+                parent: ClampingScrollPhysics(),
+              ),
+              allowImplicitScrolling: true,
+              onPageChanged: (index) {
+                _index = index;
+                appConfigProvider.setSelectedScreen(index);
+              },
               children: _pages,
-              index: currentIndex,
-              onIndexChanged: (index) =>
-                  appConfigProvider.setSelectedScreen(index),
             ),
           ),
           bottomNavigationBar: RepaintBoundary(
@@ -76,8 +129,7 @@ class _LayoutState extends State<Layout> {
                     icon: entry.value.icon,
                     label: _label(entry.value.name, l10n),
                     selected: currentIndex == entry.key,
-                    onTap: () =>
-                        appConfigProvider.setSelectedScreen(entry.key),
+                    onTap: () => _select(entry.key),
                   ),
               ],
             ),
@@ -85,6 +137,28 @@ class _LayoutState extends State<Layout> {
         ),
       ),
     );
+  }
+}
+
+/// 访问过的页面保活，切回时不重建。
+class _KeepAlivePage extends StatefulWidget {
+  final Widget child;
+
+  const _KeepAlivePage({required this.child});
+
+  @override
+  State<_KeepAlivePage> createState() => _KeepAlivePageState();
+}
+
+class _KeepAlivePageState extends State<_KeepAlivePage>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+
+  @override
+  Widget build(BuildContext context) {
+    super.build(context);
+    return widget.child;
   }
 }
 
