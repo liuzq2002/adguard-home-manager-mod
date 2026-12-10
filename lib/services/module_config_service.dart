@@ -9,6 +9,13 @@ class ModuleConfigService {
   static const MethodChannel _installedAppsChannel =
       MethodChannel('com.jgeek00.adguard_home_manager/installed_apps');
 
+  // AdGuardHome.yaml / config.prop 的短期缓存，避免短时间重复 su + cat
+  static String? _cachedYaml;
+  static DateTime? _cachedYamlTime;
+  static Map<String, String>? _cachedConfigProp;
+  static DateTime? _cachedConfigPropTime;
+  static const Duration _fileCacheTtl = Duration(seconds: 3);
+
   static Map<String, dynamic>? _cachedDiag;
   static DateTime? _cachedDiagTime;
   static String? _cachedProxyUrl;
@@ -28,14 +35,25 @@ class ModuleConfigService {
     }
   }
 
-  Future<String?> readAdGuardYaml() async {
+  Future<String?> readAdGuardYaml({bool forceRefresh = false}) async {
     if (!_isAndroid) return null;
+    final cached = _cachedYaml;
+    final cachedAt = _cachedYamlTime;
+    if (!forceRefresh &&
+        cached != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _fileCacheTtl) {
+      return cached;
+    }
     try {
       final result = await Process.run('su', ['-c', 'cat $moduleYamlPath']);
       if (result.exitCode != 0) {
         return null;
       }
-      return result.stdout.toString();
+      final text = result.stdout.toString();
+      _cachedYaml = text;
+      _cachedYamlTime = DateTime.now();
+      return text;
     } catch (_) {
       return null;
     }
