@@ -46,6 +46,7 @@ class _HomeState extends State<Home> {
     if (serversProvider.selectedServer == null ||
         serversProvider.apiClient2 == null) {
       return Scaffold(
+      backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Center(
             child: Padding(

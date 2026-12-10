@@ -637,6 +637,7 @@ class _SettingsWidgetState extends State<Settings> {
     final isZh = Localizations.localeOf(context).languageCode.startsWith('zh');
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: const GlassBarBackdrop(),

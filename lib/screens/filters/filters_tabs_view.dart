@@ -69,6 +69,7 @@ class _FiltersTabsViewState extends State<FiltersTabsView>
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: const GlassBarBackdrop(),

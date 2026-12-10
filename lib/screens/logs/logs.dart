@@ -97,6 +97,7 @@ class _LogsState extends State<Logs> {
     };
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: const GlassBarBackdrop(),

@@ -90,13 +90,31 @@ class GlassNavBar extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: _GlassLayer(dark: dark, radius: radius),
-                ),
-                content,
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = constraints.maxWidth / items.length;
+                final selectedIndex =
+                    items.indexWhere((i) => i.selected).clamp(0, items.length - 1);
+                const lensSize = 54.0;
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: _GlassLayer(dark: dark, radius: radius),
+                    ),
+                    // 透镜跟随页签移动（与页面切换同一时长，视觉同步）
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 260),
+                      curve: Curves.easeOutCubic,
+                      left: itemWidth * (selectedIndex + 0.5) - lensSize / 2,
+                      top: (height - lensSize) / 2,
+                      width: lensSize,
+                      height: lensSize,
+                      child: const IgnorePointer(child: _NavLens()),
+                    ),
+                    content,
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -243,4 +261,29 @@ class _SpecularPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SpecularPainter old) =>
       old.progress != progress || old.dark != dark;
+}
+
+/// 页签上的凸透镜：放大 + 轻微模糊，无彩色描边。
+class _NavLens extends StatelessWidget {
+  const _NavLens();
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: BackdropFilter(
+        filter: ImageFilter.compose(
+          outer: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+          inner: ImageFilter.matrix(
+            (Matrix4.identity()..scale(1.30, 1.30)).storage,
+          ),
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withValues(alpha: 0.05),
+          ),
+        ),
+      ),
+    );
+  }
 }
