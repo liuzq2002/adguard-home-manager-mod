@@ -23,9 +23,8 @@ class WallpaperLayer extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
-    if (provider.wallpaperMode == 'none' ||
-        path == null ||
-        !File(path).existsSync()) {
+    // 不在 build 里做同步 stat：路径为空才回退，文件损坏由 errorBuilder 兜底
+    if (provider.wallpaperMode == 'none' || path == null || path.isEmpty) {
       return ColoredBox(color: colorScheme.surface, child: child);
     }
 
@@ -52,6 +51,7 @@ class WallpaperLayer extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
+        ColoredBox(color: colorScheme.surface),
         RepaintBoundary(child: image),
         ColoredBox(
           color: (dark ? Colors.black : Colors.white)
