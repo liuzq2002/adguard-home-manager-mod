@@ -170,6 +170,8 @@ class _CustomRulesRawEditor extends StatelessWidget {
             child: TextField(
               controller: fieldController,
               decoration: InputDecoration(
+                filled: true,
+                fillColor: Colors.transparent,
                 border: const OutlineInputBorder(
                   borderRadius: BorderRadius.all(
                     Radius.circular(10)
