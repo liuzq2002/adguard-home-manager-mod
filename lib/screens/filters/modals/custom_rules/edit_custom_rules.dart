@@ -177,7 +177,6 @@ class _CustomRulesRawEditor extends StatelessWidget {
                     Radius.circular(10)
                   )
                 ),
-                labelText: AppLocalizations.of(context)!.rules,
                 floatingLabelBehavior: FloatingLabelBehavior.always
               ),
               autocorrect: false,
