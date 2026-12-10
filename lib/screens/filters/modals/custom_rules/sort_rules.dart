@@ -3,6 +3,7 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 
 import 'package:adguard_home_manager/constants/enums.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 class SortCustomRulesModal extends StatelessWidget {
   final CustomRulesSorting sortingMethod;
@@ -16,63 +17,61 @@ class SortCustomRulesModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      scrollable: true,
-      title: Column(
-        children: [
-          Icon(
-            Icons.sort_rounded,
-            size: 24,
-            color: Theme.of(context).listTileTheme.iconColor
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context)!.sortingOptions,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface
-            ),
-          )
-        ],
-      ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 500
-        ),
-        child: Column(
+    final l10n = AppLocalizations.of(context)!;
+    return GlassDialogFrame(
+      child: glassAlertDialog(
+        contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        scrollable: true,
+        title: Column(
           children: [
-            _CustomListTileDialog(
-              title: AppLocalizations.of(context)!.topToBottom, 
-              icon: Icons.arrow_downward_rounded, 
-              onTap: () {
-                Navigator.pop(context);
-                onSelect(CustomRulesSorting.topBottom);
-              }, 
-              isSelected: sortingMethod == CustomRulesSorting.topBottom
+            Icon(
+              Icons.sort_rounded,
+              size: 24,
+              color: Theme.of(context).listTileTheme.iconColor,
             ),
-            _CustomListTileDialog(
-              title: AppLocalizations.of(context)!.bottomToTop, 
-              icon: Icons.arrow_upward_rounded, 
-              onTap: () {
-                Navigator.pop(context);
-                onSelect(CustomRulesSorting.bottomTop);
-              }, 
-              isSelected: sortingMethod == CustomRulesSorting.bottomTop
+            const SizedBox(height: 16),
+            Text(
+              l10n.sortingOptions,
+              style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
             ),
-          ]
-        ),
-      ),
-      actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.pop(context), 
-              child: Text(AppLocalizations.of(context)!.close)
-            )
           ],
-        )
-      ],
+        ),
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 500),
+          child: Column(
+            children: [
+              _CustomListTileDialog(
+                title: l10n.topToBottom,
+                icon: Icons.arrow_downward_rounded,
+                onTap: () {
+                  Navigator.pop(context);
+                  onSelect(CustomRulesSorting.topBottom);
+                },
+                isSelected: sortingMethod == CustomRulesSorting.topBottom,
+              ),
+              _CustomListTileDialog(
+                title: l10n.bottomToTop,
+                icon: Icons.arrow_upward_rounded,
+                onTap: () {
+                  Navigator.pop(context);
+                  onSelect(CustomRulesSorting.bottomTop);
+                },
+                isSelected: sortingMethod == CustomRulesSorting.bottomTop,
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(l10n.close),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

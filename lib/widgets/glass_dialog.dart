@@ -54,8 +54,7 @@ AlertDialog glassAlertDialog({
   EdgeInsetsGeometry? contentPadding,
   EdgeInsetsGeometry? actionsPadding,
   MainAxisAlignment? actionsAlignment,
-  ScrollController? scrollController,
-  bool? scrollable,
+  bool scrollable = false,
 }) {
   return AlertDialog(
     key: key,
@@ -72,7 +71,6 @@ AlertDialog glassAlertDialog({
     contentPadding: contentPadding,
     actionsPadding: actionsPadding,
     actionsAlignment: actionsAlignment,
-    scrollController: scrollController,
     scrollable: scrollable,
   );
 }
