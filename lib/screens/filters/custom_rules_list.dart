@@ -180,12 +180,17 @@ class _CustomRulesListState extends State<CustomRulesList>
     void showSortingMethodModal() {
       showDialog(
         context: context,
-        builder: (ctx) => SortCustomRulesModal(
-          sortingMethod: _sortingMethod,
-          onSelect: (value) => setState(() {
-            _sortingMethod = value;
-            _pagedLimit = _initialPageSize;
-          }),
+        builder: (ctx) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 64),
+          child: SortCustomRulesModal(
+            sortingMethod: _sortingMethod,
+            onSelect: (value) => setState(() {
+              _sortingMethod = value;
+              _pagedLimit = _initialPageSize;
+            }),
+          ),
         ),
       );
     }

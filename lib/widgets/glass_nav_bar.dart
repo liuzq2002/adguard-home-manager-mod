@@ -157,7 +157,7 @@ class _GlassEdgePainter extends CustomPainter {
     // 上缘高光
     final highlight = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.6
+      ..strokeWidth = 1.2
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.center,
@@ -236,12 +236,6 @@ class _GlassEdgePainter extends CustomPainter {
     canvas.drawRect(hazeRect, topHaze);
     canvas.restore();
 
-    // 整圈极淡描边，让边缘更“玻璃”
-    final outline = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.60);
-    canvas.drawRRect(rect.deflate(0.5), outline);
 
     // 色散：上缘极淡的红/青色边，模拟玻璃对光的分光（真实液态玻璃的关键细节）
     final dispersionRed = Paint()

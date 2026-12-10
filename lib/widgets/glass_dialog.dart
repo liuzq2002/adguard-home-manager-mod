@@ -74,3 +74,31 @@ AlertDialog glassAlertDialog({
     scrollable: scrollable,
   );
 }
+
+
+/// 紧凑型玻璃弹窗：宽度自适应、高度按内容，不会铺满全屏。
+Future<T?> showGlassDialogBox<T>({
+  required BuildContext context,
+  required Widget Function(BuildContext context) builder,
+  double maxWidth = 420,
+  Color? barrierColor,
+}) {
+  return showDialog<T>(
+    context: context,
+    barrierColor: barrierColor ?? Colors.black.withValues(alpha: 0.45),
+    builder: (ctx) => Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 64),
+      child: GlassDialogFrame(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: maxWidth),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(22, 20, 22, 14),
+            child: builder(ctx),
+          ),
+        ),
+      ),
+    ),
+  );
+}

@@ -403,61 +403,64 @@ class _SettingsWidgetState extends State<Settings> {
 
   Future<void> _showProxyUrlModal(bool isZh) async {
     final editController = TextEditingController(text: _proxyUrlController.text);
-    final result = await showDialog<String>(
+    final result = await showGlassDialogBox<String>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => GlassDialogFrame(
-        child: glassAlertDialog(
-        title: Text(isZh
-            ? '代理订阅链接 (PROXY_URL)'
-            : 'Proxy Subscription (PROXY_URL)'),
-        content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              TextField(
-                controller: editController,
-                autofocus: true,
-                decoration: InputDecoration(
-                  hintText: isZh
-                      ? '填写代理订阅链接，留空则关闭模块内置代理'
-                      : 'Enter subscription URL (leave blank to disable)',
-                  suffixIcon: IconButton(
-                    icon: const Icon(Icons.clear_rounded),
-                    tooltip: isZh ? '清空' : 'Clear',
-                    onPressed: () => editController.clear(),
-                  ),
+      builder: (ctx) {
+        final colorScheme = Theme.of(ctx).colorScheme;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              isZh ? '代理订阅链接 (PROXY_URL)' : 'Proxy Subscription (PROXY_URL)',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: editController,
+              autofocus: true,
+              decoration: InputDecoration(
+                hintText: isZh
+                    ? '填写代理订阅链接，留空则关闭模块内置代理'
+                    : 'Enter subscription URL (leave blank to disable)',
+                suffixIcon: IconButton(
+                  icon: const Icon(Icons.clear_rounded),
+                  tooltip: isZh ? '清空' : 'Clear',
+                  onPressed: () => editController.clear(),
                 ),
               ),
-              const SizedBox(height: 10),
-              Text(
-                isZh
-                    ? '• 平时使用独立 VPN 客户端（Clash / FlClash / v2rayNG 等）时无需填写，模块会自动识别并兼容。\n'
-                        '• 填写或清空保存后立即生效，无需重启手机。'
-                    : '• Leave blank if you use a standalone VPN app (Clash / FlClash / v2rayNG); the module automatically coexists with it.\n'
-                        '• Changes take effect immediately upon saving.',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Theme.of(ctx).colorScheme.onSurfaceVariant,
-                ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              isZh
+                  ? '• 平时使用独立 VPN 客户端（Clash / FlClash / v2rayNG 等）时无需填写。\n'
+                      '• 保存后立即生效，无需重启手机。'
+                  : '• Leave blank if you use a standalone VPN app.\n'
+                      '• Takes effect immediately after saving.',
+              style: TextStyle(
+                fontSize: 12,
+                color: colorScheme.onSurfaceVariant,
               ),
-            ],
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(isZh ? '取消' : 'Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(editController.text.trim()),
-            child: Text(isZh ? '保存并应用' : 'Save & Apply'),
-          ),
-        ],
-        ),
-      ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: () => Navigator.of(ctx).pop(),
+                  child: Text(isZh ? '取消' : 'Cancel'),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () =>
+                      Navigator.of(ctx).pop(editController.text.trim()),
+                  child: Text(isZh ? '保存并应用' : 'Save & Apply'),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
     if (result == null || !mounted) return;
     _proxyUrlController.text = result;
@@ -485,37 +488,51 @@ class _SettingsWidgetState extends State<Settings> {
 
   Future<void> _handleRestoreFactoryRules(bool isZh) async {
     if (_restoringRules) return;
-    final mode = await showDialog<String>(
+    final mode = await showGlassDialogBox<String>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => GlassDialogFrame(
-        child: glassAlertDialog(
-        title: Text(isZh ? '恢复默认自定义规则' : 'Restore Default Rules'),
-        content: Text(
-          isZh
-              ? '请选择恢复方式：\n\n'
-                  '• 智能补全（推荐）：保留你自己手动添加的规则，仅补全被误删的模块默认防广告规则。\n'
-                  '• 完全重置：清除所有手动改动的规则，完全恢复为模块出厂默认规则。'
-              : 'Choose restore mode:\n\n'
-                  '• Smart Merge (Recommended): Keep your custom rules and restore any missing default module rules.\n'
-                  '• Full Reset: Replace all custom rules with the factory default rules.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(isZh ? '取消' : 'Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop('reset'),
-            child: Text(isZh ? '完全重置' : 'Full Reset'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(ctx).pop('merge'),
-            child: Text(isZh ? '智能补全（推荐）' : 'Smart Merge'),
-          ),
-        ],
-        ),
-      ),
+      builder: (ctx) {
+        final colorScheme = Theme.of(ctx).colorScheme;
+        TextButton action(String label, String? value) => TextButton(
+              onPressed: () => Navigator.of(ctx).pop(value),
+              child: Text(label),
+            );
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              isZh ? '恢复默认自定义规则' : 'Restore Default Rules',
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              isZh
+                  ? '智能补全：保留你手动添加的规则，仅补回被误删的默认规则。\n'
+                      '完全重置：清除所有手动改动，恢复出厂默认。'
+                  : 'Smart merge keeps your own rules and restores missing defaults.\n'
+                      'Full reset removes all manual changes.',
+              style: TextStyle(
+                fontSize: 12.5,
+                height: 1.5,
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                action(isZh ? '取消' : 'Cancel', null),
+                action(isZh ? '完全重置' : 'Full Reset', 'reset'),
+                const SizedBox(width: 6),
+                FilledButton(
+                  onPressed: () => Navigator.of(ctx).pop('merge'),
+                  child: Text(isZh ? '智能补全' : 'Smart Merge'),
+                ),
+              ],
+            ),
+          ],
+        );
+      },
     );
     if (mode == null || !mounted) return;
 
