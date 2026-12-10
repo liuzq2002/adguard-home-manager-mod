@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/providers/filtering_provider.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 class EditCustomRules extends StatefulWidget {
   final bool fullScreen;
@@ -35,7 +36,12 @@ class _EditCustomRulesState extends State<EditCustomRules> {
   Widget build(BuildContext context) {
     if (widget.fullScreen == true) {
       return Dialog.fullscreen(
+        backgroundColor: Colors.transparent,
+        child: GlassDialogFrame(
+        radius: 0,
+        opacity: 0.90,
         child: Material(
+          color: Colors.transparent,
           child: NestedScrollView(
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverOverlapAbsorber(
@@ -136,6 +142,7 @@ class _EditCustomRulesState extends State<EditCustomRules> {
               )
             ],
           ),
+        ),
         ),
       );
     }

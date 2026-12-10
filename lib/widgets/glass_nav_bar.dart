@@ -121,13 +121,31 @@ class GlassNavBar extends StatelessWidget {
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
             // 玻璃层参数固定，选中项变化时 Flutter 直接复用这一层，不重算模糊
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: _GlassLayer(dark: dark, radius: radius),
-                ),
-                content,
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final itemWidth = constraints.maxWidth / items.length;
+                final selectedIndex =
+                    items.indexWhere((i) => i.selected).clamp(0, items.length - 1);
+                const lensSize = 54.0;
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: _GlassLayer(dark: dark, radius: radius),
+                    ),
+                    // 滑动透镜：选中项位置有一个被放大的凸透镜，切换时平滑滑动
+                    AnimatedPositioned(
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutCubic,
+                      left: itemWidth * (selectedIndex + 0.5) - lensSize / 2,
+                      top: (height - lensSize) / 2,
+                      width: lensSize,
+                      height: lensSize,
+                      child: const IgnorePointer(child: _Lens(size: lensSize)),
+                    ),
+                    content,
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -153,34 +171,6 @@ class _GlassEdgePainter extends CustomPainter {
       Rect.fromLTWH(0, 0, size.width, size.height),
       Radius.circular(radius),
     );
-
-    // 上缘高光
-    final highlight = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.center,
-        colors: [
-          Colors.white.withValues(alpha: dark ? 0.28 : 0.95),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(rect.outerRect);
-    canvas.drawRRect(rect.deflate(0.6), highlight);
-
-    // 下缘反光（原来这里是黑色内阴影，会发暗）
-    final edge = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1
-      ..shader = LinearGradient(
-        begin: Alignment.center,
-        end: Alignment.bottomCenter,
-        colors: [
-          Colors.white.withValues(alpha: 0.0),
-          Colors.white.withValues(alpha: dark ? 0.18 : 0.45),
-        ],
-      ).createShader(rect.outerRect);
-    canvas.drawRRect(rect.deflate(0.5), edge);
 
     // 斜向镜面高光：玻璃的关键观感，一次绘制零额外开销
     canvas.save();
@@ -218,22 +208,6 @@ class _GlassEdgePainter extends CustomPainter {
         ],
       ).createShader(rect.outerRect);
     canvas.drawRect(rect.outerRect, ambientPaint);
-    canvas.restore();
-
-    // 边缘雾化：上下缘各叠一层极淡底色，模拟渐进模糊（零额外图层）
-    canvas.save();
-    canvas.clipRRect(rect);
-    final hazeRect = Rect.fromLTWH(0, 0, size.width, size.height);
-    final topHaze = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.center,
-        colors: [
-          Colors.white.withValues(alpha: dark ? 0.06 : 0.16),
-          Colors.white.withValues(alpha: 0.0),
-        ],
-      ).createShader(hazeRect);
-    canvas.drawRect(hazeRect, topHaze);
     canvas.restore();
 
 
@@ -337,6 +311,35 @@ class _GlassLayerState extends State<_GlassLayer>
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+}
+
+/// 选中项上的凸透镜：把背后的内容放大模糊，形成液态玻璃的“透镜”凸起。
+class _Lens extends StatelessWidget {
+  final double size;
+
+  const _Lens({required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipOval(
+      child: BackdropFilter.grouped(
+        filter: ImageFilter.compose(
+          outer: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+          inner: ImageFilter.matrix(
+            (Matrix4.identity()..scale(1.35, 1.35)).storage,
+          ),
+        ),
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white.withValues(alpha: 0.06),
+          ),
         ),
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:adguard_home_manager/constants/regexps.dart';
 import 'package:flutter/material.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 enum _BlockingPresets { block, unblock, custom }
 
@@ -52,7 +53,12 @@ class _AddCustomRuleState extends State<AddCustomRule> {
   Widget build(BuildContext context) {
     if (widget.fullScreen == true) {
       return Dialog.fullscreen(
+        backgroundColor: Colors.transparent,
+        child: GlassDialogFrame(
+        radius: 0,
+        opacity: 0.90,
         child: Material(
+          color: Colors.transparent,
           child: NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) => [
                 SliverOverlapAbsorber(
@@ -112,6 +118,7 @@ class _AddCustomRuleState extends State<AddCustomRule> {
                 )
               )
             ),
+          ),
         ),
       );
     }
