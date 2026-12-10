@@ -2,6 +2,7 @@ import 'package:adguard_home_manager/constants/regexps.dart';
 import 'package:flutter/material.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
+import 'package:adguard_home_manager/widgets/glass_page.dart';
 
 enum _BlockingPresets { block, unblock, custom }
 
@@ -54,9 +55,7 @@ class _AddCustomRuleState extends State<AddCustomRule> {
     if (widget.fullScreen == true) {
       return Dialog.fullscreen(
         backgroundColor: Colors.transparent,
-        child: GlassDialogFrame(
-        radius: 0,
-        opacity: 0.90,
+        child: GlassPage(
         child: Material(
           color: Colors.transparent,
           child: NestedScrollView(
