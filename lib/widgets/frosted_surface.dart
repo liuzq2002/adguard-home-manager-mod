@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
+import 'package:adguard_home_manager/widgets/app_card.dart';
 
 /// HyperOS 风格的毛玻璃容器。
 ///
@@ -35,7 +36,7 @@ class FrostedSurface extends StatelessWidget {
     if (!enabled || !hasWallpaper) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+          color: appCardColor(context),
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(
             color: colorScheme.outlineVariant.withValues(alpha: 0.35),
