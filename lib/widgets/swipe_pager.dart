@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// 预构建型分页容器（参考 BakaSU 的做法）：
-/// 所有页面常驻元素树，只绘制当前页和拖动中的相邻页，
-/// 切换时不再现场 build，滑动更跟手；空白页不绘制、不参与命中。
+/// 预构建型分页容器（参考 BakaSU）：
+/// 页面常驻元素树，切换时不再现场 build；拖动只重建轻量的位移动画层。
 class SwipePager extends StatefulWidget {
   final List<Widget> children;
   final int index;
@@ -21,8 +20,9 @@ class SwipePager extends StatefulWidget {
 
 class _SwipePagerState extends State<SwipePager>
     with SingleTickerProviderStateMixin {
-  double _pos = 0;
-  AnimationController? _anim;
+  /// 当前位置，用 ValueNotifier 避免拖动时 setState 重建整棵树
+  final ValueNotifier<double> _pos = ValueNotifier<double>(0);
+  late AnimationController _anim;
   double _animFrom = 0;
   double _animTo = 0;
   bool _dragging = false;
@@ -30,51 +30,61 @@ class _SwipePagerState extends State<SwipePager>
   @override
   void initState() {
     super.initState();
-    _pos = widget.index.toDouble();
+    _pos.value = widget.index.toDouble();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 220),
+      duration: const Duration(milliseconds: 200),
     )..addListener(_tick);
   }
 
   @override
   void didUpdateWidget(covariant SwipePager old) {
     super.didUpdateWidget(old);
-    if (!_dragging && (_pos - widget.index).abs() > 0.001) {
+    if (!_dragging && (_pos.value - widget.index).abs() > 0.001) {
       _animateTo(widget.index.toDouble());
     }
   }
 
   void _tick() {
-    final t = Curves.easeOutCubic.transform(_anim!.value);
-    setState(() {
-      _pos = _animFrom + (_animTo - _animFrom) * t;
-    });
+    final t = Curves.easeOutCubic.transform(_anim.value);
+    _pos.value = _animFrom + (_animTo - _animFrom) * t;
   }
 
   void _animateTo(double target) {
-    _animFrom = _pos;
+    _animFrom = _pos.value;
     _animTo = target;
-    _anim!.forward(from: 0);
+    _anim.forward(from: 0);
   }
 
   @override
   void dispose() {
-    _anim?.dispose();
+    _anim.dispose();
+    _pos.dispose();
     super.dispose();
   }
 
   void _onDragUpdate(double dx, double width) {
-    final count = widget.children.length;
-    setState(() {
-      _pos = (_pos - dx / width).clamp(0.0, (count - 1).toDouble());
-    });
+    final maxPos = (widget.children.length - 1).toDouble();
+    _pos.value = (_pos.value - dx / width).clamp(0.0, maxPos);
   }
 
-  void _onDragEnd() {
-    final target = _pos.round().clamp(0, widget.children.length - 1);
+  /// 松手：速度够快就顺方向翻页，否则按 25% 位移阈值判定
+  void _onDragEnd(double velocity, double width) {
+    final maxPos = widget.children.length - 1;
+    final current = _pos.value;
+    var target = current.round();
+
+    if (velocity.abs() > 350) {
+      target = velocity < 0 ? current.ceil() : current.floor();
+    } else {
+      final delta = current - current.round();
+      if (delta > 0.25) target = current.ceil();
+      if (delta < -0.25) target = current.floor();
+    }
+
+    target = target.clamp(0, maxPos);
     _animateTo(target.toDouble());
-    widget.onIndexChanged(target);
+    if (target != widget.index) widget.onIndexChanged(target);
   }
 
   @override
@@ -86,33 +96,38 @@ class _SwipePagerState extends State<SwipePager>
           behavior: HitTestBehavior.deferToChild,
           onHorizontalDragStart: (_) {
             _dragging = true;
-            _anim?.stop();
+            _anim.stop();
           },
           onHorizontalDragUpdate: (d) => _onDragUpdate(d.delta.dx, width),
-          onHorizontalDragEnd: (_) {
+          onHorizontalDragEnd: (d) {
             _dragging = false;
-            _onDragEnd();
+            _onDragEnd(d.velocity.pixelsPerSecond.dx, width);
           },
           onHorizontalDragCancel: () {
             _dragging = false;
-            _onDragEnd();
+            _onDragEnd(0, width);
           },
-          child: Stack(
-            children: [
-              for (var i = 0; i < widget.children.length; i++)
-                Positioned.fill(
-                  child: Offstage(
-                    offstage: (i - _pos).abs() >= 1.0,
-                    child: Transform.translate(
-                      offset: Offset((i - _pos) * width, 0),
-                      child: IgnorePointer(
-                        ignoring: (i - _pos).abs() > 0.01,
-                        child: widget.children[i],
+          child: ValueListenableBuilder<double>(
+            valueListenable: _pos,
+            builder: (context, pos, _) {
+              return Stack(
+                children: [
+                  for (var i = 0; i < widget.children.length; i++)
+                    Positioned.fill(
+                      child: Offstage(
+                        offstage: (i - pos).abs() >= 1.0,
+                        child: Transform.translate(
+                          offset: Offset((i - pos) * width, 0),
+                          child: IgnorePointer(
+                            ignoring: (i - pos).abs() > 0.01,
+                            child: widget.children[i],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-            ],
+                ],
+              );
+            },
           ),
         );
       },
