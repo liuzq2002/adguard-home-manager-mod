@@ -125,17 +125,12 @@ class Main extends StatelessWidget {
       darkSeed: seedColor,
       brightness: brightness,
       builder: (context, lightColors, darkColors) {
-        final hasWallpaper = appConfigProvider.wallpaperMode != 'none';
         final lightTheme = miuixThemeData(lightColors, Brightness.light);
         final darkTheme = miuixThemeData(darkColors, Brightness.dark);
         return MaterialApp(
         title: 'AdGuard Home Manager',
-        theme: hasWallpaper
-            ? lightTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
-            : lightTheme,
-        darkTheme: hasWallpaper
-            ? darkTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
-            : darkTheme,
+        theme: lightTheme,
+        darkTheme: darkTheme,
         themeMode: themeMode,
         locale: appConfigProvider.selectedLocale,
         debugShowCheckedModeBanner: false,

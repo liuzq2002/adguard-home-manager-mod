@@ -16,7 +16,7 @@ class GlassNavItem {
   });
 }
 
-/// 浮动胶囊底栏：模糊 + 半透明底，选中项主色高亮。
+/// 液态玻璃底栏：整条胶囊就是一个大透镜（背景放大 + 模糊 + 流动高光）。
 class GlassNavBar extends StatelessWidget {
   final List<GlassNavItem> items;
 
@@ -31,6 +31,47 @@ class GlassNavBar extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final dark = Theme.of(context).brightness == Brightness.dark;
 
+    final content = SizedBox(
+      height: height,
+      child: Row(
+        children: [
+          for (final item in items)
+            Expanded(
+              child: InkWell(
+                borderRadius: BorderRadius.circular(18),
+                onTap: item.onTap,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      item.icon,
+                      size: 21,
+                      color: item.selected
+                          ? colorScheme.primary
+                          : colorScheme.onSurfaceVariant,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight:
+                            item.selected ? FontWeight.w600 : FontWeight.w400,
+                        color: item.selected
+                            ? colorScheme.primary
+                            : colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+
     return SafeArea(
       top: false,
       child: Padding(
@@ -40,7 +81,7 @@ class GlassNavBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(radius),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: dark ? 0.28 : 0.08),
+                color: Colors.black.withValues(alpha: dark ? 0.22 : 0.06),
                 blurRadius: 18,
                 spreadRadius: -4,
                 offset: const Offset(0, 8),
@@ -49,60 +90,157 @@ class GlassNavBar extends StatelessWidget {
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(radius),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: dark
-                      ? colorScheme.surface.withValues(alpha: 0.72)
-                      : Colors.white.withValues(alpha: 0.72),
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: _GlassLayer(dark: dark, radius: radius),
                 ),
-                child: SizedBox(
-                  height: height,
-                  child: Row(
-                    children: [
-                      for (final item in items)
-                        Expanded(
-                          child: InkWell(
-                            borderRadius: BorderRadius.circular(18),
-                            onTap: item.onTap,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  item.icon,
-                                  size: 21,
-                                  color: item.selected
-                                      ? colorScheme.primary
-                                      : colorScheme.onSurfaceVariant,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item.label,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 10.5,
-                                    fontWeight: item.selected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                    color: item.selected
-                                        ? colorScheme.primary
-                                        : colorScheme.onSurfaceVariant,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
+                content,
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
+
+/// 整条底栏的玻璃底：背景放大 + 模糊 + 缓慢流动的镜面高光。
+class _GlassLayer extends StatefulWidget {
+  final bool dark;
+  final double radius;
+
+  const _GlassLayer({required this.dark, required this.radius});
+
+  @override
+  State<_GlassLayer> createState() => _GlassLayerState();
+}
+
+class _GlassLayerState extends State<_GlassLayer>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 9),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = widget.dark;
+    final radius = widget.radius;
+    final colorScheme = Theme.of(context).colorScheme;
+
+    return RepaintBoundary(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(radius),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const sx = 1.10;
+            const sy = 1.22;
+            final zoom = Matrix4.identity()
+              ..translate(
+                -(sx - 1) * constraints.maxWidth / 2,
+                -(sy - 1) * constraints.maxHeight / 2,
+              )
+              ..scale(sx, sy);
+            return BackdropFilter(
+              filter: ImageFilter.compose(
+                outer: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+                inner: ImageFilter.matrix(zoom.storage),
+              ),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: dark
+                        ? [
+                            colorScheme.surface.withValues(alpha: 0.22),
+                            colorScheme.surface.withValues(alpha: 0.10),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.20),
+                            Colors.white.withValues(alpha: 0.08),
+                          ],
+                  ),
+                ),
+                child: AnimatedBuilder(
+                  animation: _controller,
+                  builder: (context, _) => CustomPaint(
+                    painter: _SpecularPainter(
+                      dark: dark,
+                      radius: radius,
+                      progress: _controller.value,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _SpecularPainter extends CustomPainter {
+  final bool dark;
+  final double radius;
+  final double progress;
+
+  _SpecularPainter({
+    required this.dark,
+    required this.radius,
+    required this.progress,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Radius.circular(radius),
+    );
+
+    canvas.save();
+    canvas.clipRRect(rect);
+
+    // 流动的斜向高光
+    final shift = progress * 2 - 0.5;
+    final specular = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Colors.white.withValues(alpha: dark ? 0.10 : 0.30),
+          Colors.white.withValues(alpha: 0.0),
+        ],
+      ).createShader(
+        Rect.fromLTWH(-size.width * shift, 0, size.width, size.height),
+      );
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), specular);
+
+    // 左上角环境光
+    final ambient = Paint()
+      ..shader = RadialGradient(
+        center: const Alignment(-0.85, -0.9),
+        radius: 1.1,
+        colors: [
+          const Color(0xFF7FB2FF).withValues(alpha: dark ? 0.10 : 0.18),
+          Colors.transparent,
+        ],
+      ).createShader(rect.outerRect);
+    canvas.drawRect(rect.outerRect, ambient);
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _SpecularPainter old) =>
+      old.progress != progress || old.dark != dark;
 }
