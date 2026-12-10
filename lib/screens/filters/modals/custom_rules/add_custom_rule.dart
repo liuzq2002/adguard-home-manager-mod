@@ -62,7 +62,7 @@ class _AddCustomRuleState extends State<AddCustomRule> {
               headerSliverBuilder: (context, innerBoxIsScrolled) => [
                 SliverOverlapAbsorber(
                   handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                  sliver: SliverAppBar.large(
+                  sliver: SliverAppBar(
                     pinned: true,
                     floating: true,
                     centerTitle: false,
