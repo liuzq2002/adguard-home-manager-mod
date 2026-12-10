@@ -33,7 +33,7 @@ class _SwipePagerState extends State<SwipePager>
     _pos.value = widget.index.toDouble();
     _anim = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 340),
     )..addListener(_tick);
   }
 
@@ -46,7 +46,7 @@ class _SwipePagerState extends State<SwipePager>
   }
 
   void _tick() {
-    final t = Curves.easeOutCubic.transform(_anim.value);
+    final t = Curves.easeOutQuart.transform(_anim.value);
     _pos.value = _animFrom + (_animTo - _animFrom) * t;
   }
 
