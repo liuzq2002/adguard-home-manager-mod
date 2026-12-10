@@ -395,33 +395,19 @@ class _Actions extends StatelessWidget {
     return Row(
       children: [
         IconButton(
-          onPressed: () => {
-            if (width > 700 || !(Platform.isAndroid || Platform.isIOS)) {
-              showDialog(
-                context: context, 
-                builder: (ctx) => AddListModal(
-                  list: list,
-                  type: type,
-                  onEdit: ({required Filter list, required String type}) async => updateList(FilteringListActions.edit, list),
-                  dialog: true,
-                ),
-              )
-            }
-            else {
-              showModalBottomSheet(
-                context: context, 
-                useRootNavigator: true,
-                builder: (ctx) => AddListModal(
-                  list: list,
-                  type: type,
-                  onEdit: ({required Filter list, required String type}) async => updateList(FilteringListActions.edit, list),
-                  dialog: false,
-                ),
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent
-              )
-            }
-          }, 
+          onPressed: () {
+            showDialog(
+              context: context,
+              barrierColor: Colors.black.withValues(alpha: 0.45),
+              builder: (ctx) => AddListModal(
+                list: list,
+                type: type,
+                onEdit: ({required Filter list, required String type}) async =>
+                    updateList(FilteringListActions.edit, list),
+                dialog: true,
+              ),
+            );
+          },
           icon: const Icon(Icons.edit),
           tooltip: AppLocalizations.of(context)!.edit,
         ),

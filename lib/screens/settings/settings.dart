@@ -122,7 +122,8 @@ class _SettingsWidgetState extends State<Settings> {
       builder: (ctx) {
         return StatefulBuilder(
           builder: (ctx, setModalState) {
-            return AlertDialog(
+            return GlassDialogFrame(
+              child: glassAlertDialog(
               title: Text(isZh ? '模块自检与运行日志' : 'Module Diagnostics & Logs'),
               content: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 420),
@@ -217,6 +218,7 @@ class _SettingsWidgetState extends State<Settings> {
                   child: Text(isZh ? '关闭' : 'Close'),
                 ),
               ],
+              ),
             );
           },
         );

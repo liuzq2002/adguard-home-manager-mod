@@ -28,16 +28,19 @@ class AddListModal extends StatelessWidget {
   Widget build(BuildContext context) {
     if (dialog == true) {
       return Dialog(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(
-            maxWidth: 400
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 64),
+        child: GlassDialogFrame(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: _Content(
+              list: list,
+              onConfirm: onConfirm,
+              onEdit: onEdit,
+              type: type,
+            ),
           ),
-          child: _Content(
-            list: list,
-            onConfirm: onConfirm,
-            onEdit: onEdit,
-            type: type,
-          )
         ),
       );
     }

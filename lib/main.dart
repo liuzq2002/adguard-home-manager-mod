@@ -21,6 +21,18 @@ import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/constants/colors.dart';
 import 'package:adguard_home_manager/config/globals.dart';
 import 'package:adguard_home_manager/config/theme.dart';
+
+/// 去掉 Android 滚动到边缘时的拉伸/发光提示。
+class NoEdgeGlowScrollBehavior extends MaterialScrollBehavior {
+  const NoEdgeGlowScrollBehavior();
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => child;
+}
 import 'package:adguard_home_manager/services/module_config_service.dart';
 
 void main() async {
@@ -139,6 +151,7 @@ class Main extends StatelessWidget {
         ],
         scaffoldMessengerKey: scaffoldMessengerKey,
         navigatorKey: globalNavigatorKey,
+        scrollBehavior: const NoEdgeGlowScrollBehavior(),
         builder: (context, child) => WallpaperBackground(
           child: child ?? const SizedBox.shrink(),
         ),
