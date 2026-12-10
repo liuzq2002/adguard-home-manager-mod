@@ -8,7 +8,6 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
-import 'package:adguard_home_manager/widgets/swipe_pager.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -18,6 +17,8 @@ class Layout extends StatefulWidget {
 }
 
 class _LayoutState extends State<Layout> {
+  PageController? _pageController;
+  int _index = 0;
   PageController? _pageController;
   int _index = 0;
   int _screenCount = 0;
@@ -66,6 +67,48 @@ class _LayoutState extends State<Layout> {
   }
 
   @override
+  void dispose() {
+    _pageController?.dispose();
+    super.dispose();
+  }
+
+  void _ensureController(int index) {
+    if (_pageController == null) {
+      _pageController = PageController(initialPage: index);
+      _index = index;
+      return;
+    }
+    if (_index != index) {
+      _index = index;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final controller = _pageController;
+        if (controller != null && controller.hasClients) {
+          controller.animateToPage(
+            index,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+          );
+        }
+      });
+    }
+  }
+
+  void _select(int index) {
+    final appConfigProvider =
+        Provider.of<AppConfigProvider>(context, listen: false);
+    appConfigProvider.setSelectedScreen(index);
+    _index = index;
+    final controller = _pageController;
+    if (controller != null && controller.hasClients) {
+      controller.animateToPage(
+        index,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final serversProvider = Provider.of<ServersProvider>(context);
     final selectedScreen = context.select<AppConfigProvider, int>(
@@ -108,11 +151,15 @@ class _LayoutState extends State<Layout> {
             data: mediaQuery.copyWith(
               padding: mediaQuery.padding.copyWith(bottom: bottomInset),
             ),
-            child: SwipePager(
+            child: PageView(
+              controller: _pageController,
+              // 与过滤器内部 TabBarView 完全一致的滑动物理
+              allowImplicitScrolling: true,
+              onPageChanged: (index) {
+                _index = index;
+                appConfigProvider.setSelectedScreen(index);
+              },
               children: _pages,
-              index: currentIndex,
-              onIndexChanged: (index) =>
-                  appConfigProvider.setSelectedScreen(index),
             ),
           ),
           bottomNavigationBar: RepaintBoundary(
