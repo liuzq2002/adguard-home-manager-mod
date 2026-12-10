@@ -18,7 +18,8 @@ class WallpaperBackground extends StatelessWidget {
   void _recoverIfMissing(AppConfigProvider provider) {
     if (provider.wallpaperMode != 'system') return;
     final path = provider.wallpaperPath;
-    if (path != null && File(path).existsSync()) return;
+    // 只在没有路径时补读，避免每次 rebuild 都同步访问文件系统
+    if (path != null && path.isNotEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final newPath = await WallpaperService.loadSystemWallpaper();
       if (newPath != null) {
@@ -35,11 +36,6 @@ class WallpaperBackground extends StatelessWidget {
     final path = appConfigProvider.wallpaperPath;
 
     if (mode == 'none' || path == null || path.isEmpty) {
-      return child;
-    }
-
-    final file = File(path);
-    if (!file.existsSync()) {
       return child;
     }
 
