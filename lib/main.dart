@@ -22,6 +22,7 @@ import 'package:adguard_home_manager/constants/colors.dart';
 import 'package:adguard_home_manager/config/globals.dart';
 import 'package:adguard_home_manager/config/theme.dart';
 
+import 'package:adguard_home_manager/services/module_config_service.dart';
 /// 去掉 Android 滚动到边缘时的拉伸/发光提示。
 class NoEdgeGlowScrollBehavior extends MaterialScrollBehavior {
   const NoEdgeGlowScrollBehavior();
@@ -33,7 +34,6 @@ class NoEdgeGlowScrollBehavior extends MaterialScrollBehavior {
     ScrollableDetails details,
   ) => child;
 }
-import 'package:adguard_home_manager/services/module_config_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
