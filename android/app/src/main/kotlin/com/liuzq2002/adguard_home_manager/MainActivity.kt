@@ -277,8 +277,10 @@ class MainActivity: FlutterActivity() {
     private var lastWallpaperError: String = ""
 
     private fun copySystemWallpaperWithRoot(out: File): String? {
-        // 先试应用缓存目录；不行再退到外部私有目录（/sdcard/Android/data/<pkg>/files）
+        // 先用公共临时目录（部分系统的 SELinux 策略不允许 su 写应用私有目录），
+        // 再退回应用缓存和外部私有目录
         val targets = listOfNotNull(
+            File("/data/local/tmp/agh_wallpaper.png"),
             out,
             File(getExternalFilesDir(null) ?: cacheDir, "system_wallpaper.png"),
         )
