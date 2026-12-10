@@ -25,11 +25,17 @@ class ModuleConfigService {
 
   bool get _isAndroid => Platform.isAndroid;
 
-  Future<bool> hasRoot() async {
+  static bool? _cachedHasRoot;
+
+  Future<bool> hasRoot({bool forceRefresh = false}) async {
     if (!_isAndroid) return false;
+    final cached = _cachedHasRoot;
+    if (!forceRefresh && cached != null) return cached;
     try {
       final result = await Process.run('su', ['-c', 'id']);
-      return result.stdout.toString().contains('uid=0');
+      final ok = result.stdout.toString().contains('uid=0');
+      _cachedHasRoot = ok;
+      return ok;
     } catch (_) {
       return false;
     }
