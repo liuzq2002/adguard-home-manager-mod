@@ -53,6 +53,11 @@ class GlassNavBar extends StatelessWidget {
               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
               child: DecoratedBox(
                 decoration: BoxDecoration(
+                  border: Border.all(
+                    color: colorScheme.outlineVariant
+                        .withValues(alpha: dark ? 0.45 : 0.55),
+                    width: 0.8,
+                  ),
                   color: dark
                       ? colorScheme.surface.withValues(alpha: 0.38)
                       : Colors.white.withValues(alpha: 0.30),
