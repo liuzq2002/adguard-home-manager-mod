@@ -1729,6 +1729,7 @@ class _FalsePositiveAssistantModalState
           ),
         ],
       ),
+      ),
     );
   }
 }
