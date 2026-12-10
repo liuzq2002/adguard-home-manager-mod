@@ -6,6 +6,7 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 
 import 'package:adguard_home_manager/models/filtering.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 class AddListModal extends StatelessWidget {
   final String type;
@@ -126,7 +127,9 @@ class _ContentState extends State<_Content> {
 
   @override
   Widget build(BuildContext context) {    
-    return SafeArea(
+    return GlassDialogFrame(
+      radius: 28,
+      child: SafeArea(
       top: false,
       child: Padding(
         padding: EdgeInsets.only(
@@ -260,6 +263,7 @@ class _ContentState extends State<_Content> {
         if (Platform.isIOS) const SizedBox(height: 16)
       ],
         ),
+      ),
       ),
     );
   }

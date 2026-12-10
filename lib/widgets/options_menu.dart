@@ -6,6 +6,7 @@ import 'package:adguard_home_manager/l10n/app_localizations.dart';
 import 'package:adguard_home_manager/widgets/custom_list_tile_dialog.dart';
 
 import 'package:adguard_home_manager/models/menu_option.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 class OptionsMenu extends StatelessWidget {
   final Widget child;
@@ -60,7 +61,8 @@ class _OptionsModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
+    return GlassDialogFrame(
+      child: glassAlertDialog(
       contentPadding: const EdgeInsets.symmetric(vertical: 16),
       scrollable: true,
       title: Column(
@@ -105,6 +107,7 @@ class _OptionsModal extends StatelessWidget {
           ],
         )
       ],
+      ),
     );
   }
 }

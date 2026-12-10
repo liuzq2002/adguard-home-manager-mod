@@ -13,7 +13,7 @@ class GlassDialogFrame extends StatelessWidget {
   const GlassDialogFrame({
     super.key,
     required this.child,
-    this.radius = 26,
+    this.radius = 28,
     this.blur = 18,
     this.opacity = 0.82,
   });

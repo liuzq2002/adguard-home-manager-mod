@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
+
 class ProcessDialog extends StatelessWidget {
   final String message;
 
@@ -13,7 +15,10 @@ class ProcessDialog extends StatelessWidget {
     return WillPopScope(
       onWillPop: () async => false,
       child: Dialog(
-        backgroundColor: Theme.of(context).dialogBackgroundColor,
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        child: GlassDialogFrame(
+        radius: 24,
         child: Padding(
           padding: const EdgeInsets.symmetric(
             vertical: 30,
@@ -34,6 +39,7 @@ class ProcessDialog extends StatelessWidget {
               )
             ],
           ),
+        ),
         ),
       ),
     );
