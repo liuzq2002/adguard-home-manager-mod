@@ -35,7 +35,7 @@ class FrostedSurface extends StatelessWidget {
     if (!enabled || !hasWallpaper) {
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: colorScheme.surfaceContainerLow,
+          color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
           borderRadius: BorderRadius.circular(radius),
           border: Border.all(
             color: colorScheme.outlineVariant.withValues(alpha: 0.35),
