@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/physics.dart';
 
 /// 预构建型分页容器（参考 BakaSU）：
 /// 页面常驻元素树，切换时不再现场 build；拖动只重建轻量的位移动画层。
