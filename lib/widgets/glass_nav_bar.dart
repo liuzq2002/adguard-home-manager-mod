@@ -177,7 +177,7 @@ class _GlassEdgePainter extends CustomPainter {
         end: Alignment.bottomCenter,
         colors: [
           Colors.white.withValues(alpha: 0.0),
-          Colors.white.withValues(alpha: dark ? 0.14 : 0.35),
+          Colors.white.withValues(alpha: dark ? 0.18 : 0.45),
         ],
       ).createShader(rect.outerRect);
     canvas.drawRRect(rect.deflate(0.5), edge);
@@ -194,7 +194,7 @@ class _GlassEdgePainter extends CustomPainter {
         end: Alignment.bottomRight,
         stops: const [0.0, 0.42, 0.52, 1.0],
         colors: [
-          Colors.white.withValues(alpha: dark ? 0.10 : 0.30),
+          Colors.white.withValues(alpha: dark ? 0.12 : 0.36),
           Colors.white.withValues(alpha: dark ? 0.04 : 0.14),
           Colors.white.withValues(alpha: 0.0),
           Colors.white.withValues(alpha: dark ? 0.03 : 0.06),
@@ -240,7 +240,7 @@ class _GlassEdgePainter extends CustomPainter {
     final outline = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
-      ..color = Colors.white.withValues(alpha: dark ? 0.12 : 0.45);
+      ..color = Colors.white.withValues(alpha: dark ? 0.16 : 0.60);
     canvas.drawRRect(rect.deflate(0.5), outline);
   }
 
@@ -286,8 +286,8 @@ class _GlassLayerState extends State<_GlassLayer>
         child: LayoutBuilder(
           builder: (context, constraints) {
             // 镜头效应：背景先放大一点点再模糊，边缘出现真实的折射错位
-            const sx = 1.06;
-            const sy = 1.14;
+            const sx = 1.10;
+            const sy = 1.22;
             final zoom = Matrix4.identity()
               ..translate(
                 -(sx - 1) * constraints.maxWidth / 2,
