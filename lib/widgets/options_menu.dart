@@ -60,53 +60,60 @@ class _OptionsModal extends StatelessWidget {
   });
 
   @override
+  @override
   Widget build(BuildContext context) {
-    return GlassDialogFrame(
-      child: glassAlertDialog(
-      contentPadding: const EdgeInsets.symmetric(vertical: 16),
-      scrollable: true,
-      title: Column(
-        children: [
-          Icon(
-            Icons.more_horiz,
-            size: 24,
-            color: Theme.of(context).listTileTheme.iconColor
-          ),
-          const SizedBox(height: 16),
-          Text(
-            AppLocalizations.of(context)!.options,
-            style: TextStyle(
-              color: Theme.of(context).colorScheme.onSurface
+    final l10n = AppLocalizations.of(context)!;
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 36, vertical: 80),
+      child: GlassDialogFrame(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 300),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Center(
+                  child: Icon(
+                    Icons.more_horiz,
+                    size: 22,
+                    color: Theme.of(context).listTileTheme.iconColor,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Center(
+                  child: Text(
+                    l10n.options,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final opt in options(value))
+                  CustomListTileDialog(
+                    title: opt.title,
+                    icon: opt.icon,
+                    onTap: () {
+                      Navigator.pop(context);
+                      opt.action();
+                    },
+                  ),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text(l10n.cancel),
+                  ),
+                ),
+              ],
             ),
-          )
-        ],
-      ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(
-          maxWidth: 500
+          ),
         ),
-        child: Column(
-          children: options(value).map((opt) => CustomListTileDialog(
-            title: opt.title,
-            icon: opt.icon,
-            onTap: () {
-              Navigator.pop(context);
-              opt.action();
-            },
-          )).toList()
-        ),
-      ),
-      actions: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            TextButton(
-              onPressed: () => Navigator.pop(context), 
-              child: Text(AppLocalizations.of(context)!.cancel)
-            )
-          ],
-        )
-      ],
       ),
     );
   }
