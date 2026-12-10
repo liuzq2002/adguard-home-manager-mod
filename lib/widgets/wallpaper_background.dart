@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
+import 'package:adguard_home_manager/services/wallpaper_service.dart';
 
 /// 应用壁纸背景：支持「跟随桌面」和「自定义图片」，模糊与压暗可调。
 /// 没有壁纸时直接返回子组件，零额外绘制。
@@ -13,9 +14,22 @@ class WallpaperBackground extends StatelessWidget {
 
   const WallpaperBackground({super.key, required this.child});
 
+  void _recoverIfMissing(AppConfigProvider provider) {
+    if (provider.wallpaperMode != 'system') return;
+    final path = provider.wallpaperPath;
+    if (path != null && File(path).existsSync()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final newPath = await WallpaperService.loadSystemWallpaper();
+      if (newPath != null) {
+        await provider.setWallpaper(mode: 'system', path: newPath);
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final appConfigProvider = Provider.of<AppConfigProvider>(context);
+    _recoverIfMissing(appConfigProvider);
     final mode = appConfigProvider.wallpaperMode;
     final path = appConfigProvider.wallpaperPath;
 

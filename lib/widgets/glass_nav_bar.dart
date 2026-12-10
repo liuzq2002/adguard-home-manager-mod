@@ -95,7 +95,7 @@ class GlassNavBar extends StatelessWidget {
                 final itemWidth = constraints.maxWidth / items.length;
                 final selectedIndex =
                     items.indexWhere((i) => i.selected).clamp(0, items.length - 1);
-                const lensSize = 54.0;
+                const lensSize = 46.0;
                 return Stack(
                   children: [
                     Positioned.fill(
@@ -158,19 +158,8 @@ class _GlassLayerState extends State<_GlassLayer>
         borderRadius: BorderRadius.circular(radius),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            const sx = 1.10;
-            const sy = 1.22;
-            final zoom = Matrix4.identity()
-              ..translate(
-                -(sx - 1) * constraints.maxWidth / 2,
-                -(sy - 1) * constraints.maxHeight / 2,
-              )
-              ..scale(sx, sy);
             return BackdropFilter(
-              filter: ImageFilter.compose(
-                outer: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-                inner: ImageFilter.matrix(zoom.storage),
-              ),
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
@@ -272,9 +261,9 @@ class _NavLens extends StatelessWidget {
     return ClipOval(
       child: BackdropFilter(
         filter: ImageFilter.compose(
-          outer: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+          outer: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
           inner: ImageFilter.matrix(
-            (Matrix4.identity()..scale(1.30, 1.30)).storage,
+            (Matrix4.identity()..scale(1.06, 1.06)).storage,
           ),
         ),
         child: DecoratedBox(
