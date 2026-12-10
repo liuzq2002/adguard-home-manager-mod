@@ -19,52 +19,8 @@ class Layout extends StatefulWidget {
 class _LayoutState extends State<Layout> {
   PageController? _pageController;
   int _index = 0;
-  PageController? _pageController;
-  int _index = 0;
   int _screenCount = 0;
   List<Widget> _pages = const [];
-
-  @override
-  void dispose() {
-    _pageController?.dispose();
-    super.dispose();
-  }
-
-  void _ensureController(int index) {
-    if (_pageController == null) {
-      _pageController = PageController(initialPage: index);
-      _index = index;
-      return;
-    }
-    if (_index != index) {
-      _index = index;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final controller = _pageController;
-        if (controller != null && controller.hasClients) {
-          controller.animateToPage(
-            index,
-            duration: const Duration(milliseconds: 180),
-            curve: Curves.easeOutCubic,
-          );
-        }
-      });
-    }
-  }
-
-  void _select(int index) {
-    final appConfigProvider =
-        Provider.of<AppConfigProvider>(context, listen: false);
-    appConfigProvider.setSelectedScreen(index);
-    _index = index;
-    final controller = _pageController;
-    if (controller != null && controller.hasClients) {
-      controller.animateToPage(
-        index,
-        duration: const Duration(milliseconds: 180),
-        curve: Curves.easeOutCubic,
-      );
-    }
-  }
 
   @override
   void dispose() {
