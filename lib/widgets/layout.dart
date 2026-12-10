@@ -132,7 +132,18 @@ class _LayoutState extends State<Layout> {
                 icon: entry.value.icon,
                 label: translatedName(entry.value.name),
                 selected: currentIndex == entry.key,
-                onTap: () => appConfigProvider.setSelectedScreen(entry.key),
+                onTap: () {
+                  appConfigProvider.setSelectedScreen(entry.key);
+                  _index = entry.key;
+                  final controller = _pageController;
+                  if (controller != null && controller.hasClients) {
+                    controller.animateToPage(
+                      entry.key,
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOutCubic,
+                    );
+                  }
+                },
               ),
           ],
           ),
