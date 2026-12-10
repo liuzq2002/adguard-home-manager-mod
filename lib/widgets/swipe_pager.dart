@@ -49,7 +49,7 @@ class _SwipePagerState extends State<SwipePager>
   void _animateTo(double target, {double velocityPages = 0}) {
     _anim.animateWith(
       SpringSimulation(
-        const SpringDescription(mass: 1, stiffness: 140, damping: 26),
+        const SpringDescription(mass: 1, stiffness: 115, damping: 24),
         _pos.value,
         target,
         velocityPages,
@@ -123,9 +123,13 @@ class _SwipePagerState extends State<SwipePager>
                         offstage: (i - pos).abs() >= 1.0,
                         child: Transform.translate(
                           offset: Offset((i - pos) * width, 0),
-                          child: IgnorePointer(
-                            ignoring: (i - pos).abs() > 0.01,
-                            child: widget.children[i],
+                          // 相邻页轻微淡出，滑动时更像同一页在过渡而不是两张并排
+                          child: Opacity(
+                            opacity: (1 - (i - pos).abs() * 0.25).clamp(0.6, 1.0),
+                            child: IgnorePointer(
+                              ignoring: (i - pos).abs() > 0.01,
+                              child: widget.children[i],
+                            ),
                           ),
                         ),
                       ),
