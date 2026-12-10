@@ -7,6 +7,7 @@ import 'package:adguard_home_manager/functions/number_format.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/widgets/stats_trend_chart.dart';
+import 'package:adguard_home_manager/widgets/app_card.dart';
 
 /// 首页趋势卡片：数据来自管理器自己的 /status，和 AdGuard Home 核心页面一样
 /// 按秒级频率刷新（默认 1 秒），所以曲线会跟着核心的统计一起走。
@@ -122,7 +123,7 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: Material(
-        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        color: appCardColor(context),
         borderRadius: BorderRadius.circular(18),
         child: Padding(
           padding: const EdgeInsets.all(16),
