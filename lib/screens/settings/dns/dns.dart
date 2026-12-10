@@ -515,6 +515,7 @@ class _DnsSettingsState extends State<DnsSettings> {
           },
         ),
       ),
+      ),
     );
   }
 }
