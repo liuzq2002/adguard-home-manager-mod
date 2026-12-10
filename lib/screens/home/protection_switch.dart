@@ -10,6 +10,7 @@ import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/screens/home/module_quick_card.dart';
+import 'package:adguard_home_manager/widgets/frosted_surface.dart';
 
 class ProtectionSwitch extends StatelessWidget {
   const ProtectionSwitch({super.key});
@@ -49,9 +50,10 @@ class ProtectionSwitch extends StatelessWidget {
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-      child: MiuixCard(
-        cornerRadius: 20,
-        insideMargin: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: FrostedSurface(
+        radius: 20,
+        child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -145,6 +147,7 @@ class ProtectionSwitch extends StatelessWidget {
             ),
             const ModuleQuickActions(),
           ],
+        ),
         ),
       ),
     );

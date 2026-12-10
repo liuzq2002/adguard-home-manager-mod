@@ -124,8 +124,8 @@ class _SettingsWidgetState extends State<Settings> {
           builder: (ctx, setModalState) {
             return AlertDialog(
               title: Text(isZh ? '模块自检与运行日志' : 'Module Diagnostics & Logs'),
-              content: SizedBox(
-                width: 520,
+              content: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 420),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,8 +411,8 @@ class _SettingsWidgetState extends State<Settings> {
         title: Text(isZh
             ? '代理订阅链接 (PROXY_URL)'
             : 'Proxy Subscription (PROXY_URL)'),
-        content: SizedBox(
-          width: 480,
+        content: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
