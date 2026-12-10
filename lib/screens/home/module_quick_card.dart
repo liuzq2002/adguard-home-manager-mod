@@ -13,6 +13,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/services/module_config_service.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 /// 极简内嵌式模块快捷操作区（内嵌于首页顶部保护主卡片中）：
 /// - 常态下仅展示一行 2 个高频操作按钮（误杀排错、网络刷新），零视觉噪音；
@@ -1674,12 +1675,11 @@ class _FalsePositiveAssistantModalState
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
-    return Container(
+    return SizedBox(
       height: MediaQuery.of(context).size.height * 0.85,
-      decoration: BoxDecoration(
-        color: colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      child: GlassDialogFrame(
+      radius: 24,
+      opacity: 0.88,
       child: Column(
         children: [
           Center(
