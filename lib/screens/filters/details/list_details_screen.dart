@@ -21,6 +21,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/models/filtering.dart';
 import 'package:adguard_home_manager/widgets/glass_page.dart';
 import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
+import 'package:adguard_home_manager/widgets/glass_fab.dart';
 
 class ListDetailsScreen extends StatefulWidget {
   final int listId;
@@ -242,7 +243,8 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
                       ? 70 : (Platform.isIOS ? 40 : 20)
                     : -70,
                   right: 20,
-                  child: FloatingActionButton(
+                  child: GlassFab(
+                    size: 56,
                     onPressed: () => updateList(
                       action: list!.enabled == true
                         ? FilteringListActions.disable
