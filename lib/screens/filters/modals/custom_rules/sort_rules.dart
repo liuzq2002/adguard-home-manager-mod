@@ -73,6 +73,7 @@ class SortCustomRulesModal extends StatelessWidget {
           ],
         )
       ],
+      ),
     );
   }
 }

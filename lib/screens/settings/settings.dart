@@ -14,6 +14,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/services/module_config_service.dart';
 import 'package:adguard_home_manager/services/wallpaper_service.dart';
 import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -235,10 +236,9 @@ class _SettingsWidgetState extends State<Settings> {
       builder: (ctx) => SafeArea(
         child: Container(
           margin: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: Theme.of(ctx).colorScheme.surface,
-            borderRadius: BorderRadius.circular(20),
-          ),
+          child: GlassDialogFrame(
+          radius: 22,
+          opacity: 0.86,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -268,6 +268,7 @@ class _SettingsWidgetState extends State<Settings> {
               ),
               const SizedBox(height: 6),
             ],
+          ),
           ),
         ),
       ),
@@ -327,11 +328,11 @@ class _SettingsWidgetState extends State<Settings> {
           return SafeArea(
             child: Container(
               margin: const EdgeInsets.all(12),
+              child: GlassDialogFrame(
+              radius: 22,
+              opacity: 0.86,
+              child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
-              decoration: BoxDecoration(
-                color: Theme.of(ctx).colorScheme.surface,
-                borderRadius: BorderRadius.circular(22),
-              ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -391,6 +392,8 @@ class _SettingsWidgetState extends State<Settings> {
                   ),
                 ],
               ),
+              ),
+              ),
             ),
           );
         },
@@ -403,7 +406,8 @@ class _SettingsWidgetState extends State<Settings> {
     final result = await showDialog<String>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialogFrame(
+        child: glassAlertDialog(
         title: Text(isZh
             ? '代理订阅链接 (PROXY_URL)'
             : 'Proxy Subscription (PROXY_URL)'),
@@ -452,6 +456,7 @@ class _SettingsWidgetState extends State<Settings> {
             child: Text(isZh ? '保存并应用' : 'Save & Apply'),
           ),
         ],
+        ),
       ),
     );
     if (result == null || !mounted) return;
@@ -483,7 +488,8 @@ class _SettingsWidgetState extends State<Settings> {
     final mode = await showDialog<String>(
       context: context,
       barrierColor: Colors.black.withValues(alpha: 0.5),
-      builder: (ctx) => AlertDialog(
+      builder: (ctx) => GlassDialogFrame(
+        child: glassAlertDialog(
         title: Text(isZh ? '恢复默认自定义规则' : 'Restore Default Rules'),
         content: Text(
           isZh
@@ -508,6 +514,7 @@ class _SettingsWidgetState extends State<Settings> {
             child: Text(isZh ? '智能补全（推荐）' : 'Smart Merge'),
           ),
         ],
+        ),
       ),
     );
     if (mode == null || !mounted) return;
