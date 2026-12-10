@@ -16,6 +16,7 @@ import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/dns_provider.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
+import 'package:adguard_home_manager/widgets/glass_page.dart';
 
 class DnsSettings extends StatefulWidget {
   final bool splitView;
@@ -193,8 +194,9 @@ class _DnsSettingsState extends State<DnsSettings> {
         .toLowerCase()
         .startsWith('zh');
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
+    return GlassPage(
+      child: Scaffold(
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context)!.dnsSettings),
         actions: [
@@ -513,6 +515,7 @@ class _DnsSettingsState extends State<DnsSettings> {
           },
         ),
       ),
-    );
+    ),
+    ));
   }
 }
