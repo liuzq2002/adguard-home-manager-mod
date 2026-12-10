@@ -19,6 +19,7 @@ import 'package:adguard_home_manager/classes/process_modal.dart';
 import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/models/filtering.dart';
+import 'package:adguard_home_manager/widgets/glass_page.dart';
 
 class ListDetailsScreen extends StatefulWidget {
   final int listId;
@@ -197,7 +198,7 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
     }
     else {
       return Dialog.fullscreen(
-        child: Scaffold(
+        child: GlassPage(child: Scaffold(
           appBar: AppBar(
             title: Text(AppLocalizations.of(context)!.listDetails),
             actions: list != null 
@@ -255,7 +256,7 @@ class _ListDetailsScreenState extends State<ListDetailsScreen> {
               ],
             ),
           ),
-        ),
+        )),
       );
     }
   }
