@@ -82,3 +82,9 @@ class WallpaperBackground extends StatelessWidget {
     );
   }
 }
+
+/// 有壁纸时页面背景透明（透出壁纸），没有壁纸时用主题底色。
+Color? wallpaperScaffoldColor(BuildContext context) {
+  final provider = Provider.of<AppConfigProvider>(context, listen: false);
+  return provider.wallpaperMode != 'none' ? Colors.transparent : null;
+}

@@ -10,6 +10,7 @@ import 'package:adguard_home_manager/constants/enums.dart';
 import 'package:adguard_home_manager/providers/status_provider.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
+import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
 class Home extends StatefulWidget {
   const Home({super.key});
@@ -46,7 +47,7 @@ class _HomeState extends State<Home> {
     if (serversProvider.selectedServer == null ||
         serversProvider.apiClient2 == null) {
       return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: wallpaperScaffoldColor(context),
         body: SafeArea(
           child: Center(
             child: Padding(

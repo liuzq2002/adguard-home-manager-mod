@@ -15,6 +15,7 @@ import 'package:adguard_home_manager/services/module_config_service.dart';
 import 'package:adguard_home_manager/services/wallpaper_service.dart';
 import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
+import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -233,7 +234,7 @@ class _SettingsWidgetState extends State<Settings> {
 
     final choice = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: wallpaperScaffoldColor(context),
       barrierColor: Colors.black.withValues(alpha: 0.45),
       builder: (ctx) => SafeArea(
         child: Container(
@@ -321,7 +322,7 @@ class _SettingsWidgetState extends State<Settings> {
 
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
+      backgroundColor: wallpaperScaffoldColor(context),
       barrierColor: Colors.black.withValues(alpha: 0.35),
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setSheetState) {
@@ -632,7 +633,7 @@ class _SettingsWidgetState extends State<Settings> {
     final isZh = Localizations.localeOf(context).languageCode.startsWith('zh');
 
     return Scaffold(
-      backgroundColor: Colors.transparent,
+      backgroundColor: wallpaperScaffoldColor(context),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         flexibleSpace: const GlassBarBackdrop(),

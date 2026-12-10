@@ -7,6 +7,7 @@ import 'package:adguard_home_manager/widgets/glass_nav_bar.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
+import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -103,7 +104,7 @@ class _LayoutState extends State<Layout> {
     return OverlayStyle(
       child: BackdropGroup(
         child: Scaffold(
-          backgroundColor: Colors.transparent,
+          backgroundColor: wallpaperScaffoldColor(context),
         extendBody: true,
         body: MediaQuery(
           data: mediaQuery.copyWith(
