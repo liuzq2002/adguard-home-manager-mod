@@ -46,11 +46,16 @@ class _SwipePagerState extends State<SwipePager>
   }
 
   void _tick() {
-    final t = Curves.easeInOutCubic.transform(_anim.value);
+    final t = Curves.easeOutCubic.transform(_anim.value);
     _pos.value = _animFrom + (_animTo - _animFrom) * t;
   }
 
   void _animateTo(double target) {
+    final distance = (target - _pos.value).abs();
+    // 时长随剩余距离变化：近距离快速收尾、远距离稍慢，避免"猛吸"感
+    _anim.duration = Duration(
+      milliseconds: (150 + 200 * distance).round().clamp(120, 380),
+    );
     _animFrom = _pos.value;
     _animTo = target;
     _anim.forward(from: 0);
