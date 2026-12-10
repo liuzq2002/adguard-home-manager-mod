@@ -8,6 +8,7 @@ import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
+import 'package:adguard_home_manager/widgets/swipe_pager.dart';
 
 class Layout extends StatefulWidget {
   const Layout({super.key});
@@ -107,18 +108,11 @@ class _LayoutState extends State<Layout> {
             data: mediaQuery.copyWith(
               padding: mediaQuery.padding.copyWith(bottom: bottomInset),
             ),
-            child: PageView(
-              controller: _pageController,
-              // 跟手的原生分页：clamping + 吸附 + fling
-              physics: const PageScrollPhysics(
-                parent: ClampingScrollPhysics(),
-              ),
-              allowImplicitScrolling: true,
-              onPageChanged: (index) {
-                _index = index;
-                appConfigProvider.setSelectedScreen(index);
-              },
+            child: SwipePager(
               children: _pages,
+              index: currentIndex,
+              onIndexChanged: (index) =>
+                  appConfigProvider.setSelectedScreen(index),
             ),
           ),
           bottomNavigationBar: RepaintBoundary(
