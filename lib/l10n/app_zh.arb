@@ -706,6 +706,8 @@
     "useCustomIpEdns": "使用 EDNS 的自定义 IP",
     "useCustomIpEdnsDescription": "允许使用 EDNS 的自定义 IP",
     "sortingOptions": "排序选项",
+    "topToBottom": "从上到下",
+    "bottomToTop": "从下到上",
     "fromHighestToLowest": "从高到低",
     "fromLowestToHighest": "从低到高",
     "queryLogsAndStatistics": "查询日志和统计",

@@ -2490,10 +2490,10 @@ class AppLocalizationsZh extends AppLocalizations {
       'Check my other apps, make a donation, contact support, and more';
 
   @override
-  String get topToBottom => 'From top to bottom';
+  String get topToBottom => '从上到下';
 
   @override
-  String get bottomToTop => 'From bottom to top';
+  String get bottomToTop => '从下到上';
 
   @override
   String get upstreamTimeout => 'Upstream timeout';

@@ -13,6 +13,7 @@ import 'package:adguard_home_manager/providers/servers_provider.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/services/module_config_service.dart';
 import 'package:adguard_home_manager/services/wallpaper_service.dart';
+import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
 
 class Settings extends StatefulWidget {
   const Settings({super.key});
@@ -606,6 +607,8 @@ class _SettingsWidgetState extends State<Settings> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        flexibleSpace: const GlassBarBackdrop(),
         centerTitle: false,
         title: Text(l10n.settings),
       ),

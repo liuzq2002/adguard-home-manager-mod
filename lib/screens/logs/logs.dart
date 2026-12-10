@@ -11,6 +11,7 @@ import 'package:adguard_home_manager/functions/snackbar.dart';
 import 'package:adguard_home_manager/models/applied_filters.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/logs_provider.dart';
+import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
 
 class Logs extends StatefulWidget {
   const Logs({super.key});
@@ -96,6 +97,8 @@ class _LogsState extends State<Logs> {
 
     return Scaffold(
       appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        flexibleSpace: const GlassBarBackdrop(),
         centerTitle: false,
         title: Text(l10n.logs),
         actions: [

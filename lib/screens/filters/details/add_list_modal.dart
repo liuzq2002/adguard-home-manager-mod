@@ -126,7 +126,13 @@ class _ContentState extends State<_Content> {
 
   @override
   Widget build(BuildContext context) {    
-    return Column(
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         Flexible(
@@ -253,6 +259,8 @@ class _ContentState extends State<_Content> {
         ),
         if (Platform.isIOS) const SizedBox(height: 16)
       ],
+        ),
+      ),
     );
   }
 }
