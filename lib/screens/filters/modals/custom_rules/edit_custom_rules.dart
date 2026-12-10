@@ -45,7 +45,7 @@ class _EditCustomRulesState extends State<EditCustomRules> {
             headerSliverBuilder: (context, innerBoxIsScrolled) => [
               SliverOverlapAbsorber(
                 handle: NestedScrollView.sliverOverlapAbsorberHandleFor(context),
-                sliver: SliverAppBar.large(
+                sliver: SliverAppBar(
                   backgroundColor: Colors.transparent,
                   surfaceTintColor: Colors.transparent,
                   scrolledUnderElevation: 0,
