@@ -16,5 +16,5 @@ Color appCardColor(BuildContext context) {
       'none';
   return hasWallpaper
       ? colorScheme.surface.withValues(alpha: 0.62)
-      : colorScheme.surfaceContainerHighest.withValues(alpha: 0.6);
+      : colorScheme.surfaceContainerHigh;
 }
