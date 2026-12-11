@@ -51,8 +51,8 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
             children: [
               Text(
                 isZh
-                    ? 'v${info.latest}（当前 v$kAppVersion）'
-                    : 'v${info.latest} (current v$kAppVersion)',
+                    ? 'v${info.latest}（当前 v${info.current}）'
+                    : 'v${info.latest} (current v${info.current})',
                 style: const TextStyle(fontSize: 16, height: 1.4),
               ),
               if (info.notes.trim().isNotEmpty) ...[
