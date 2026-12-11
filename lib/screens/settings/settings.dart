@@ -46,10 +46,30 @@ class _SettingsWidgetState extends State<Settings> {
   Future<void> _handleCheckUpdate(bool isZh) async {
     if (_checkingUpdate) return;
     setState(() => _checkingUpdate = true);
-    final info = await UpdateService().checkForUpdate();
+    final result = await UpdateService().checkForUpdate();
     if (!mounted) return;
     setState(() => _checkingUpdate = false);
 
+    if (result.failed) {
+      showGlassDialogBox(
+        context: context,
+        builder: (ctx) => glassAlertDialog(
+          title: Text(isZh ? '检查更新' : 'Check for updates'),
+          content: Text(
+            isZh ? '检查失败，请检查网络后重试' : 'Check failed, please retry',
+            style: const TextStyle(fontSize: 14),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(MaterialLocalizations.of(ctx).okButtonLabel),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+    final info = result.info;
     if (info == null) {
       showGlassDialogBox(
         context: context,
