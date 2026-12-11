@@ -66,8 +66,6 @@ class StatusProvider with ChangeNotifier {
       data.disabledUntil?.millisecondsSinceEpoch,
       data.generalEnabled,
       data.filteringEnabled,
-      data.safeBrowsingEnabled,
-      data.parentalControlEnabled,
       data.serverVersion,
       data.dhcpAvailable,
     ].join('|');
@@ -178,44 +176,6 @@ class StatusProvider with ChangeNotifier {
 
         if (result.successful == true) {
           _serverStatus!.filteringEnabled = newStatus;
-          notifyListeners();
-          return true;
-        } else {
-          return false;
-        }
-
-      case 'safeBrowsing':
-        _protectionsManagementProcess.add('safeBrowsing');
-        notifyListeners();
-
-        final result = await _serversProvider!.apiClient2!
-            .updateSafeBrowsing(enable: newStatus);
-
-        _protectionsManagementProcess = _protectionsManagementProcess
-            .where((e) => e != 'safeBrowsing')
-            .toList();
-
-        if (result.successful == true) {
-          _serverStatus!.safeBrowsingEnabled = newStatus;
-          notifyListeners();
-          return true;
-        } else {
-          return false;
-        }
-
-      case 'parentalControl':
-        _protectionsManagementProcess.add('parentalControl');
-        notifyListeners();
-
-        final result = await _serversProvider!.apiClient2!
-            .updateParentalControl(enable: newStatus);
-
-        _protectionsManagementProcess = _protectionsManagementProcess
-            .where((e) => e != 'parentalControl')
-            .toList();
-
-        if (result.successful == true) {
-          _serverStatus!.parentalControlEnabled = newStatus;
           notifyListeners();
           return true;
         } else {
