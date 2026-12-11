@@ -1,4 +1,5 @@
 {
   "version": "2.24.4",
-  "url": "https://github.com/liuzq2002/adguard-home-manager-mod/releases/tag/v2.24.4"
+  "url": "https://github.com/liuzq2002/adguard-home-manager-mod/releases/tag/v2.24.4",
+  "notes": "## 正式版 v2.24.4\n\n这一版主要重做了界面材质与性能，功能与 v2.24.3 一致。\n\n- 全新毛玻璃体系：底栏、顶栏、卡片、弹窗、详情页统一材质\n- 壁纸解码与模糊结果缓存，滑动更流畅\n- 页签保活与数据预热，切换几乎零等待\n- 移除安全浏览/家长控制等精简核心不支持的选项"
 }
