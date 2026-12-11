@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// 当前应用版本，发布时与 pubspec 的 version 保持一致。
 const String kAppVersion = '2.24.4';
@@ -56,6 +57,20 @@ class UpdateService {
     } catch (_) {
       return null;
     }
+  }
+
+  static const String _ignoreKey = 'ignored_update_version';
+
+  /// 用户选择「不再提醒」的版本号。
+  Future<String?> ignoredVersion() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_ignoreKey);
+  }
+
+  Future<void> ignoreVersion(String version) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_ignoreKey, version);
+    availableUpdate.value = null;
   }
 
   /// 用系统浏览器打开链接。
