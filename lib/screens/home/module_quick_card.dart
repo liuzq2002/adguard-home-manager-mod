@@ -282,7 +282,7 @@ class _FalsePositiveAssistantModal extends StatefulWidget {
 
 class _FalsePositiveAssistantModalState
     extends State<_FalsePositiveAssistantModal> with WidgetsBindingObserver {
-  int _activeTab = 0; // 0: 最近拦截 & 查规则, 1: 网页排错, 2: 应用排错
+  int _activeTab = 0; // 0: 最近拦截 & 查规则, 1: 网页排错
 
   // Tab 0 状态
   bool _loading = true;
@@ -768,7 +768,6 @@ class _FalsePositiveAssistantModalState
     const tabs = [
       (Icons.history_rounded, '最近拦截 & 查规则'),
       (Icons.language_rounded, '网页排错'),
-      (Icons.phonelink_setup_rounded, '应用排错'),
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 2, 16, 8),
@@ -880,7 +879,7 @@ class _FalsePositiveAssistantModalState
                         padding: const EdgeInsets.symmetric(horizontal: 24),
                         child: Text(
                           _searchQuery.isNotEmpty
-                              ? '未在最近拦截与本地规则库中找到 "$_searchQuery"\n提示：若网页或应用加载异常但不知具体域名，请点击上方「网页排错」或「应用排错」'
+                              ? '未在最近拦截与本地规则库中找到 "$_searchQuery"\n提示：若网页或应用加载异常但不知具体域名，请点击上方「网页排错」'
                               : '最近暂无拦截记录',
                           textAlign: TextAlign.center,
                           style: TextStyle(
@@ -1723,9 +1722,7 @@ class _FalsePositiveAssistantModalState
           Expanded(
             child: _activeTab == 0
                 ? _buildRecentAndRuleSearchTab(colorScheme)
-                : _activeTab == 1
-                    ? _buildWebTroubleshootTab(colorScheme)
-                    : _buildAppTroubleshootTab(colorScheme),
+                : _buildWebTroubleshootTab(colorScheme),
           ),
         ],
       ),
