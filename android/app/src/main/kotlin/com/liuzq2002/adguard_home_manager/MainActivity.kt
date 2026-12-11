@@ -2,6 +2,8 @@ package com.liuzq2002.adguard_home_manager
 
 import android.app.LocaleManager
 import android.content.ComponentName
+import android.content.Intent
+import android.net.Uri
 import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -57,6 +59,19 @@ class MainActivity: FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getApplicationLocale" -> result.success(getApplicationLocale())
+                "openUrl" -> {
+                    val url = call.argument<String>("url")
+                    if (url.isNullOrEmpty()) {
+                        result.error("INVALID_URL", "url is null or empty", null)
+                    } else {
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            result.success(true)
+                        } catch (e: Exception) {
+                            result.error("NO_ACTIVITY", e.message, null)
+                        }
+                    }
+                }
                 "setApplicationLocale" -> {
                     setApplicationLocale(call.argument<String>("tag"))
                     result.success(null)
