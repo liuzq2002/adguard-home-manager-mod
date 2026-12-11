@@ -109,8 +109,6 @@
     "blockedBlacklistRow": "Blocked (blacklist)",
     "blockedSafeBrowsing": "Blocked\nSafe browsing",
     "blockedSafeBrowsingRow": "Blocked (safe browsing)",
-    "blockedParental": "Blocked\nParental filtering",
-    "blockedParentalRow": "Blocked (parental filtering)",
     "blockedInvalid": "Blocked\nInvalid",
     "blockedInvalidRow": "Blocked (invalid)",
     "blockedSafeSearch": "Blocked\nSafe search",
