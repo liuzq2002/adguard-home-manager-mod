@@ -78,8 +78,8 @@ class _SettingsWidgetState extends State<Settings> {
           title: Text(isZh ? '检查更新' : 'Check for updates'),
           content: Text(
             isZh
-                ? '当前已是最新版本（v$kAppVersion）'
-                : 'You are on the latest version (v$kAppVersion)',
+                ? '当前已是最新版本（v${info?.current ?? kAppVersion}）'
+                : 'You are on the latest version (v${info?.current ?? kAppVersion})',
             style: const TextStyle(fontSize: 15),
           ),
           actions: [
@@ -817,8 +817,8 @@ class _SettingsWidgetState extends State<Settings> {
             subtitle: _checkingUpdate
                 ? (isZh ? '正在检查…' : 'Checking…')
                 : (isZh
-                    ? '当前版本 v$kAppVersion'
-                    : 'Current version v$kAppVersion'),
+                    ? '当前版本 v${kAppVersion.isEmpty ? '…' : kAppVersion}'
+                    : 'Current version v${kAppVersion.isEmpty ? '…' : kAppVersion}'),
             onTap: _checkingUpdate ? null : () => _handleCheckUpdate(isZh),
             trailing: _checkingUpdate
                 ? const SizedBox(
