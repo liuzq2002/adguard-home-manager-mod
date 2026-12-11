@@ -122,7 +122,8 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-      child: Material(
+      child: RepaintBoundary(
+        child: Material(
         color: appCardColor(context),
         borderRadius: BorderRadius.circular(18),
         child: Padding(
@@ -218,6 +219,7 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
             ],
           ),
         ),
+      ),
       ),
     );
   }
