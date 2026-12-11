@@ -46,7 +46,6 @@ class _SettingsWidgetState extends State<Settings> {
     showGlassDialogBox(
       context: context,
       builder: (ctx) => glassAlertDialog(
-        context: ctx,
         title: Text(isZh ? '检查更新' : 'Check for updates'),
         content: Text(
           info == null
