@@ -62,8 +62,6 @@ class StatusProvider with ChangeNotifier {
     return [
       stats.numDnsQueries,
       stats.numBlockedFiltering,
-      stats.numReplacedSafebrowsing,
-      stats.numReplacedParental,
       data.timeGeneralDisabled,
       data.disabledUntil?.millisecondsSinceEpoch,
       data.generalEnabled,
