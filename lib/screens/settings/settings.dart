@@ -48,14 +48,40 @@ class _SettingsWidgetState extends State<Settings> {
       context: context,
       builder: (ctx) => glassAlertDialog(
         title: Text(isZh ? '检查更新' : 'Check for updates'),
-        content: Text(
-          info == null
-              ? (isZh
-                  ? '当前已是最新版本（v$kAppVersion）'
-                  : 'You are on the latest version (v$kAppVersion)')
-              : (isZh
-                  ? '发现新版本 v${info.latest}\n\n当前版本 v$kAppVersion'
-                  : 'New version v${info.latest} is available\n\nCurrent v$kAppVersion'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              info == null
+                  ? (isZh
+                      ? '当前已是最新版本（v$kAppVersion）'
+                      : 'You are on the latest version (v$kAppVersion)')
+                  : (isZh
+                      ? '发现新版本 v${info.latest}（当前 v$kAppVersion）'
+                      : 'New version v${info.latest} available (current v$kAppVersion)'),
+            ),
+            if (info != null && info.notes.trim().isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(
+                isZh ? '更新日志' : 'Changelog',
+                style: const TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: 6),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxHeight: 220),
+                child: SingleChildScrollView(
+                  child: Text(
+                    info.notes.trim(),
+                    style: const TextStyle(fontSize: 12, height: 1.45),
+                  ),
+                ),
+              ),
+            ],
+          ],
         ),
         actions: [
           if (info != null)
