@@ -70,8 +70,8 @@ Map<String, dynamic> getFilteredStatus(BuildContext context, AppConfigProvider a
       return {
         'filtered': true,
         'label': isRow == true
-          ? AppLocalizations.of(context)!.blockedParentalRow
-          : AppLocalizations.of(context)!.blockedParental,
+          ? AppLocalizations.of(context)!.blockedBlacklistRow
+          : AppLocalizations.of(context)!.blockedBlacklist,
         'color': appConfigProvider.useThemeColorForStatus == true
           ? Colors.grey
           : Colors.red,
