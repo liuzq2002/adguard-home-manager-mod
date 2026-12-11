@@ -4,7 +4,19 @@ import 'package:adguard_home_manager/services/update_service.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
 String _plainNotes(String raw) {
-  final lines = raw.split('\n');
+  var text = raw.trim();
+
+  // Release 正文可能包含整份说明，只截取最新的版本段落
+  final matches = RegExp(r'##\s*正式版').allMatches(text).toList();
+  if (matches.isNotEmpty) {
+    final start = matches.first.start;
+    final end = matches.length > 1 ? matches[1].start : text.length;
+    text = text.substring(start, end);
+  } else if (text.length > 800) {
+    text = '${text.substring(0, 800)}…';
+  }
+
+  final lines = text.split('\n');
   final out = <String>[];
   for (final line in lines) {
     var text = line.trimRight();
@@ -30,7 +42,9 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) => glassAlertDialog(
         title: Text(isZh ? '发现新版本' : 'Update available'),
-        content: Column(
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
