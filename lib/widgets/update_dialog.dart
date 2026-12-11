@@ -38,14 +38,14 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
               isZh
                   ? 'v${info.latest}（当前 v$kAppVersion）'
                   : 'v${info.latest} (current v$kAppVersion)',
-              style: const TextStyle(fontSize: 15, height: 1.4),
+              style: const TextStyle(fontSize: 16, height: 1.4),
             ),
             if (info.notes.trim().isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
                 isZh ? '更新日志' : 'Changelog',
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -55,7 +55,7 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
                 child: SingleChildScrollView(
                   child: Text(
                     _plainNotes(info.notes),
-                    style: const TextStyle(fontSize: 13.5, height: 1.6),
+                    style: const TextStyle(fontSize: 14.5, height: 1.65),
                   ),
                 ),
               ),
