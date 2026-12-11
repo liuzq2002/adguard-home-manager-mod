@@ -10,6 +10,8 @@ const String kAppVersion = '2.24.3';
 
 const String _releaseApi =
     'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
+const String _fallbackVersionUrl =
+    'https://raw.githubusercontent.com/liuzq2002/adguard-home-manager-mod/main/version.json';
 
 /// 后台检查到的新版本，null 表示没有更新。
 final ValueNotifier<UpdateInfo?> availableUpdate =
@@ -27,13 +29,25 @@ class UpdateInfo {
   });
 }
 
+/// 检查结果：failed 表示网络/接口不可用，区别于「已是最新」。
+class UpdateCheckResult {
+  final bool failed;
+  final UpdateInfo? info;
+
+  const UpdateCheckResult({this.failed = false, this.info});
+
+  static const UpdateCheckResult noUpdate = UpdateCheckResult();
+  static const UpdateCheckResult failure = UpdateCheckResult(failed: true);
+}
+
 class UpdateService {
   static const MethodChannel _channel = MethodChannel(
     'com.jgeek00.adguard_home_manager/locale',
   );
 
   /// 检查 GitHub 上是否有比当前更新的正式版。
-  Future<UpdateInfo?> checkForUpdate() async {
+  /// 接口限流或断网时返回 [UpdateCheckResult.failure]。
+  Future<UpdateCheckResult> checkForUpdate() async {
     try {
       final response = await http.get(
         Uri.parse(_releaseApi),
@@ -42,20 +56,48 @@ class UpdateService {
           'User-Agent': 'adguard-home-manager-mod',
         },
       ).timeout(const Duration(seconds: 10));
-      if (response.statusCode != 200) return null;
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body) as Map<String, dynamic>;
+        final tag = (data['tag_name'] as String? ?? '').replaceFirst('v', '');
+        if (tag.isEmpty) return UpdateCheckResult.failure;
+        if (!_isNewer(tag, kAppVersion)) return UpdateCheckResult.noUpdate;
+        return UpdateCheckResult(
+          info: UpdateInfo(
+            latest: tag,
+            url: data['html_url'] as String? ?? '',
+            notes: data['body'] as String? ?? '',
+          ),
+        );
+      }
+    } catch (_) {
+      // API 限流/断网时走备用源
+    }
+
+    return _checkFallback();
+  }
+
+  /// 备用源：仓库里的 version.json，不受 GitHub API 限流影响。
+  Future<UpdateCheckResult> _checkFallback() async {
+    try {
+      final response = await http.get(
+        Uri.parse(_fallbackVersionUrl),
+        headers: const {'User-Agent': 'adguard-home-manager-mod'},
+      ).timeout(const Duration(seconds: 8));
+      if (response.statusCode != 200) return UpdateCheckResult.failure;
 
       final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final tag = (data['tag_name'] as String? ?? '').replaceFirst('v', '');
-      if (tag.isEmpty) return null;
-      if (!_isNewer(tag, kAppVersion)) return null;
-
-      return UpdateInfo(
-        latest: tag,
-        url: data['html_url'] as String? ?? '',
-        notes: data['body'] as String? ?? '',
+      final tag = (data['version'] as String? ?? '').replaceFirst('v', '');
+      if (tag.isEmpty) return UpdateCheckResult.failure;
+      if (!_isNewer(tag, kAppVersion)) return UpdateCheckResult.noUpdate;
+      return UpdateCheckResult(
+        info: UpdateInfo(
+          latest: tag,
+          url: data['url'] as String? ?? '',
+          notes: '',
+        ),
       );
     } catch (_) {
-      return null;
+      return UpdateCheckResult.failure;
     }
   }
 
