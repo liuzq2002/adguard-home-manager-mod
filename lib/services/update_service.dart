@@ -60,6 +60,19 @@ class UpdateService {
   }
 
   static const String _ignoreKey = 'ignored_update_version';
+  static const String _enabledKey = 'update_check_enabled';
+
+  /// 是否开启更新检测，默认开启。
+  Future<bool> isCheckEnabled() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getBool(_enabledKey) ?? true;
+  }
+
+  Future<void> setCheckEnabled(bool enabled) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(_enabledKey, enabled);
+    if (!enabled) availableUpdate.value = null;
+  }
 
   /// 用户选择「不再提醒」的版本号。
   Future<String?> ignoredVersion() async {
