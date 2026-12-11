@@ -23,7 +23,7 @@ class UpdateInfo {
 
 class UpdateService {
   static const MethodChannel _channel = MethodChannel(
-    'com.jgeek00.adguard_home_manager/methods',
+    'com.jgeek00.adguard_home_manager/locale',
   );
 
   /// 检查 GitHub 上是否有比当前更新的正式版。
