@@ -12,8 +12,6 @@ class ModuleConfigService {
   // AdGuardHome.yaml / config.prop 的短期缓存，避免短时间重复 su + cat
   static String? _cachedYaml;
   static DateTime? _cachedYamlTime;
-  static Map<String, String>? _cachedConfigProp;
-  static DateTime? _cachedConfigPropTime;
   static const Duration _fileCacheTtl = Duration(seconds: 3);
 
   static Map<String, dynamic>? _cachedDiag;
