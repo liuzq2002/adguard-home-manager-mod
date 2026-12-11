@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 当前应用版本，发布时与 pubspec 的 version 保持一致。
@@ -19,11 +20,13 @@ final ValueNotifier<UpdateInfo?> availableUpdate =
 
 class UpdateInfo {
   final String latest;
+  final String current;
   final String url;
   final String notes;
 
   const UpdateInfo({
     required this.latest,
+    required this.current,
     required this.url,
     required this.notes,
   });
@@ -48,6 +51,7 @@ class UpdateService {
   /// 检查 GitHub 上是否有比当前更新的正式版。
   /// 接口限流或断网时返回 [UpdateCheckResult.failure]。
   Future<UpdateCheckResult> checkForUpdate() async {
+    kAppVersion = await readCurrentVersion();
     try {
       final response = await http.get(
         Uri.parse(_releaseApi),
@@ -64,6 +68,7 @@ class UpdateService {
         return UpdateCheckResult(
           info: UpdateInfo(
             latest: tag,
+            current: kAppVersion,
             url: data['html_url'] as String? ?? '',
             notes: data['body'] as String? ?? '',
           ),
@@ -92,8 +97,9 @@ class UpdateService {
       return UpdateCheckResult(
         info: UpdateInfo(
           latest: tag,
+          current: kAppVersion,
           url: data['url'] as String? ?? '',
-          notes: data['notes'] as String? ?? '',
+          notes: '',
         ),
       );
     } catch (_) {
@@ -126,6 +132,18 @@ class UpdateService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_ignoreKey, version);
     availableUpdate.value = null;
+  }
+
+  /// 从安装包读取当前版本号。
+  Future<String> readCurrentVersion() async {
+    if (kAppVersion.isNotEmpty) return kAppVersion;
+    try {
+      final info = await PackageInfo.fromPlatform();
+      kAppVersion = info.version;
+      return kAppVersion;
+    } catch (_) {
+      return kAppVersion;
+    }
   }
 
   /// 用系统浏览器打开链接。
