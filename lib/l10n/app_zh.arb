@@ -108,8 +108,6 @@
     "blockedBlacklistRow": "已拦截（黑名单）",
     "blockedSafeBrowsing": "已拦截\n安全浏览",
     "blockedSafeBrowsingRow": "已拦截（安全浏览）",
-    "blockedParental": "已拦截\n家长过滤",
-    "blockedParentalRow": "已拦截（家长过滤）",
     "blockedInvalid": "已拦截\n无效",
     "blockedInvalidRow": "已拦截（无效）",
     "blockedSafeSearch": "已拦截\n安全搜索",
