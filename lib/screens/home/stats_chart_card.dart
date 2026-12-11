@@ -216,7 +216,6 @@ class _HomeStatsChartCardState extends State<HomeStatsChartCard>
           ),
         ),
       ),
-      ),
     );
   }
 }
