@@ -86,6 +86,14 @@ class _SettingsWidgetState extends State<Settings> {
         actions: [
           if (info != null)
             TextButton(
+              onPressed: () async {
+                await service.ignoreVersion(info.latest);
+                if (ctx.mounted) Navigator.pop(ctx);
+              },
+              child: Text(isZh ? '不再提醒' : 'Skip this version'),
+            ),
+          if (info != null)
+            TextButton(
               onPressed: () {
                 Navigator.pop(ctx);
                 service.openUrl(info.url);
