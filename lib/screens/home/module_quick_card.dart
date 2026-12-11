@@ -299,6 +299,10 @@ class _FalsePositiveAssistantModalState
   String? _webDiagnoseHint;
   List<_DiagnosedDomainItem> _webDomains = [];
 
+  // 应用搜索（保留给「最近拦截」的搜索联想）
+  String _appSearchQuery = '';
+  final TextEditingController _appSearchController = TextEditingController();
+
   // 通用放行状态
   final Set<String> _unblockedDomains = {};
   final Set<String> _unblockingInProgress = {};
@@ -310,12 +314,6 @@ class _FalsePositiveAssistantModalState
     WidgetsBinding.instance.addObserver(this);
     _fetchRecentBlocked();
     _searchController.addListener(_onSearchChanged);
-    _appSearchController.addListener(() {
-      if (!mounted) return;
-      setState(() {
-        _appSearchQuery = _appSearchController.text.trim().toLowerCase();
-      });
-    });
   }
 
   @override
@@ -326,15 +324,6 @@ class _FalsePositiveAssistantModalState
     _urlController.dispose();
     _appSearchController.dispose();
     super.dispose();
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed &&
-        _capturingApp &&
-        _captureStartTime != null) {
-      _finishAppCapture();
-    }
   }
 
   void _onSearchChanged() {
