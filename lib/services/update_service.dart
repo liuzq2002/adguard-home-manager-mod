@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// 当前应用版本的缓存值，从安装包读取，不硬编码。
@@ -134,16 +133,23 @@ class UpdateService {
     availableUpdate.value = null;
   }
 
-  /// 从安装包读取当前版本号。
+  static const MethodChannel _versionChannel = MethodChannel(
+    'com.jgeek00.adguard_home_manager/locale',
+  );
+
+  /// 从安装包读取真实版本号，不硬编码。
   Future<String> readCurrentVersion() async {
     if (kAppVersion.isNotEmpty) return kAppVersion;
     try {
-      final info = await PackageInfo.fromPlatform();
-      kAppVersion = info.version;
-      return kAppVersion;
+      final version =
+          await _versionChannel.invokeMethod<String>('getVersionName');
+      if (version != null && version.isNotEmpty) {
+        kAppVersion = version;
+      }
     } catch (_) {
-      return kAppVersion;
+      // 读取失败时保持为空，界面会显示占位
     }
+    return kAppVersion;
   }
 
   /// 用系统浏览器打开链接。
