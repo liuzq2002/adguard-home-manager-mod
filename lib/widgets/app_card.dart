@@ -18,3 +18,37 @@ Color appCardColor(BuildContext context) {
       ? colorScheme.surface.withValues(alpha: 0.62)
       : colorScheme.surfaceContainerHigh;
 }
+
+/// 统一卡片容器：底色、圆角、内边距都走同一套参数。
+class AppCard extends StatelessWidget {
+  final Widget child;
+  final EdgeInsetsGeometry padding;
+  final BorderRadius borderRadius;
+  final VoidCallback? onTap;
+  final Color? color;
+
+  const AppCard({
+    super.key,
+    required this.child,
+    this.padding = const EdgeInsets.all(16),
+    this.borderRadius = const BorderRadius.all(Radius.circular(18)),
+    this.onTap,
+    this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Padding(padding: padding, child: child);
+    return Material(
+      color: color ?? appCardColor(context),
+      borderRadius: borderRadius,
+      child: onTap == null
+          ? body
+          : InkWell(
+              borderRadius: borderRadius,
+              onTap: onTap,
+              child: body,
+            ),
+    );
+  }
+}
