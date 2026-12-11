@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
@@ -800,7 +801,29 @@ class _SettingsWidgetState extends State<Settings> {
                     height: 20,
                     child: CircularProgressIndicator(strokeWidth: 2),
                   )
-                : const Icon(Icons.chevron_right_rounded),
+                : ValueListenableBuilder<UpdateInfo?>(
+                    valueListenable: availableUpdate,
+                    builder: (context, info, _) {
+                      if (info == null) {
+                        return const Icon(Icons.chevron_right_rounded);
+                      }
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8,
+                            height: 8,
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.error,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          const Icon(Icons.chevron_right_rounded),
+                        ],
+                      );
+                    },
+                  ),
           ),
           if (serversProvider.selectedServer != null &&
               statusProvider.serverStatus != null &&
