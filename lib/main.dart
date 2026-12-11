@@ -12,6 +12,7 @@ import 'package:adguard_home_manager/widgets/layout.dart';
 import 'package:adguard_home_manager/widgets/miuix_theme_scope.dart';
 import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
+import 'package:adguard_home_manager/services/update_service.dart';
 import 'package:adguard_home_manager/providers/logs_provider.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/dns_provider.dart';
@@ -156,6 +157,12 @@ class Main extends StatelessWidget {
         ),
         home: const Layout(),
       );
+
+      // 启动后静默检查一次更新，有新版本才点亮设置里的红点
+      Future<void>.delayed(const Duration(seconds: 3), () async {
+        final info = await UpdateService().checkForUpdate();
+        if (info != null) availableUpdate.value = info;
+      });
       },
     );
   }
