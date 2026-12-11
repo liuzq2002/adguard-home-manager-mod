@@ -160,8 +160,11 @@ class Main extends StatelessWidget {
 
       // 启动后静默检查一次更新，有新版本才点亮设置里的红点
       Future<void>.delayed(const Duration(seconds: 3), () async {
-        final info = await UpdateService().checkForUpdate();
-        if (info != null) availableUpdate.value = info;
+        final service = UpdateService();
+        final info = await service.checkForUpdate();
+        if (info == null) return;
+        final ignored = await service.ignoredVersion();
+        if (info.latest != ignored) availableUpdate.value = info;
       });
       },
     );
