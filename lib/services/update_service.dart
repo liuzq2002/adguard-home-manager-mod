@@ -1,0 +1,85 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:http/http.dart' as http;
+
+/// 当前应用版本，发布时与 pubspec 的 version 保持一致。
+const String kAppVersion = '2.24.4';
+
+const String _releaseApi =
+    'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
+
+class UpdateInfo {
+  final String latest;
+  final String url;
+  final String notes;
+
+  const UpdateInfo({
+    required this.latest,
+    required this.url,
+    required this.notes,
+  });
+}
+
+class UpdateService {
+  static const MethodChannel _channel = MethodChannel(
+    'com.jgeek00.adguard_home_manager/methods',
+  );
+
+  /// 检查 GitHub 上是否有比当前更新的正式版。
+  Future<UpdateInfo?> checkForUpdate() async {
+    try {
+      final response = await http.get(
+        Uri.parse(_releaseApi),
+        headers: const {
+          'Accept': 'application/vnd.github+json',
+          'User-Agent': 'adguard-home-manager-mod',
+        },
+      ).timeout(const Duration(seconds: 10));
+      if (response.statusCode != 200) return null;
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final tag = (data['tag_name'] as String? ?? '').replaceFirst('v', '');
+      if (tag.isEmpty) return null;
+      if (!_isNewer(tag, kAppVersion)) return null;
+
+      return UpdateInfo(
+        latest: tag,
+        url: data['html_url'] as String? ?? '',
+        notes: data['body'] as String? ?? '',
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// 用系统浏览器打开链接。
+  Future<bool> openUrl(String url) async {
+    try {
+      final ok = await _channel.invokeMethod<bool>('openUrl', {'url': url});
+      return ok ?? false;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  bool _isNewer(String remote, String local) {
+    List<int> parts(String v) => v
+        .split('+')
+        .first
+        .split('.')
+        .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
+        .toList();
+
+    final r = parts(remote);
+    final l = parts(local);
+    final len = r.length > l.length ? r.length : l.length;
+    for (var i = 0; i < len; i++) {
+      final rv = i < r.length ? r[i] : 0;
+      final lv = i < l.length ? l[i] : 0;
+      if (rv > lv) return true;
+      if (rv < lv) return false;
+    }
+    return false;
+  }
+}
