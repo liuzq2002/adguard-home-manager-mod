@@ -54,7 +54,7 @@ class CustomSwitchListTile extends StatelessWidget {
                             ? Theme.of(context)
                                 .colorScheme
                                 .onSurface
-                                .withOpacity(0.38)
+                                .withValues(alpha: 0.38)
                             : Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
@@ -70,7 +70,7 @@ class CustomSwitchListTile extends StatelessWidget {
                                   ? Theme.of(context)
                                       .listTileTheme
                                       .textColor!
-                                      .withOpacity(0.38)
+                                      .withValues(alpha: 0.38)
                                   : Theme.of(context).listTileTheme.textColor),
                         ),
                       ),
