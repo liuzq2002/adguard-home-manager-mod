@@ -37,15 +37,6 @@ class _SettingsWidgetState extends State<Settings> {
   bool _checkingUpdate = false;
   bool _updateCheckEnabled = true;
 
-  @override
-  void initState() {
-    super.initState();
-    UpdateService().isCheckEnabled().then((enabled) {
-      if (!mounted) return;
-      setState(() => _updateCheckEnabled = enabled);
-    });
-  }
-
   Future<void> _setUpdateCheckEnabled(bool enabled) async {
     setState(() => _updateCheckEnabled = enabled);
     await UpdateService().setCheckEnabled(enabled);
@@ -140,6 +131,10 @@ class _SettingsWidgetState extends State<Settings> {
     super.initState();
     _loadProxyUrl();
     _loadDiagnostics();
+    UpdateService().isCheckEnabled().then((enabled) {
+      if (!mounted) return;
+      setState(() => _updateCheckEnabled = enabled);
+    });
   }
 
   @override
