@@ -52,7 +52,8 @@ class _SettingsWidgetState extends State<Settings> {
     final service = UpdateService();
     showGlassDialogBox(
       context: context,
-      builder: (ctx) => glassAlertDialog(
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => glassAlertDialog(
         title: Text(isZh ? '检查更新' : 'Check for updates'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -87,6 +88,26 @@ class _SettingsWidgetState extends State<Settings> {
                 ),
               ),
             ],
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    isZh ? '启动时自动检测更新' : 'Auto-check on launch',
+                    style: const TextStyle(fontSize: 12.5),
+                  ),
+                ),
+                Switch(
+                  value: _updateCheckEnabled,
+                  onChanged: (value) async {
+                    await service.setCheckEnabled(value);
+                    if (!mounted) return;
+                    setState(() => _updateCheckEnabled = value);
+                    setDialogState(() {});
+                  },
+                ),
+              ],
+            ),
           ],
         ),
         actions: [
@@ -111,6 +132,7 @@ class _SettingsWidgetState extends State<Settings> {
             child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
           ),
         ],
+      ),
       ),
     );
   }
@@ -830,19 +852,9 @@ class _SettingsWidgetState extends State<Settings> {
                   )
                 : const Icon(Icons.chevron_right_rounded),
           ),
-          CustomSwitchListTile(
-            leadingIcon: Icons.system_update_rounded,
-            title: isZh ? '检查更新' : 'Check for updates',
-            subtitle: isZh
-                ? '启动时自动检查是否有新版本'
-                : 'Check for new versions on launch',
-            value: _updateCheckEnabled,
-            onChanged: _setUpdateCheckEnabled,
-          ),
-          if (_updateCheckEnabled)
           CustomListTile(
             icon: Icons.system_update_rounded,
-            title: isZh ? '立即检查' : 'Check now',
+            title: isZh ? '检查更新' : 'Check for updates',
             subtitle: _checkingUpdate
                 ? (isZh ? '正在检查…' : 'Checking…')
                 : (isZh
