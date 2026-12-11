@@ -3,6 +3,8 @@ import 'package:provider/provider.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
 import 'package:adguard_home_manager/screens/settings/dns/dns.dart';
+import 'package:adguard_home_manager/services/update_service.dart';
+import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 import 'package:adguard_home_manager/widgets/section_label.dart';
 import 'package:adguard_home_manager/widgets/custom_list_tile.dart';
 import 'package:adguard_home_manager/functions/snackbar.dart';
@@ -31,6 +33,47 @@ class _SettingsWidgetState extends State<Settings> {
   bool _proxyUrlSaving = false;
   bool _diagLoading = true;
   bool _cleaningAdCache = false;
+  bool _checkingUpdate = false;
+
+  Future<void> _handleCheckUpdate(bool isZh) async {
+    if (_checkingUpdate) return;
+    setState(() => _checkingUpdate = true);
+    final info = await UpdateService().checkForUpdate();
+    if (!mounted) return;
+    setState(() => _checkingUpdate = false);
+
+    final service = UpdateService();
+    showGlassDialogBox(
+      context: context,
+      builder: (ctx) => glassAlertDialog(
+        context: ctx,
+        title: Text(isZh ? '检查更新' : 'Check for updates'),
+        content: Text(
+          info == null
+              ? (isZh
+                  ? '当前已是最新版本（v$kAppVersion）'
+                  : 'You are on the latest version (v$kAppVersion)')
+              : (isZh
+                  ? '发现新版本 v${info.latest}\n\n当前版本 v$kAppVersion'
+                  : 'New version v${info.latest} is available\n\nCurrent v$kAppVersion'),
+        ),
+        actions: [
+          if (info != null)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                service.openUrl(info.url);
+              },
+              child: Text(isZh ? '前往下载' : 'Download'),
+            ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel),
+          ),
+        ],
+      ),
+    );
+  }
   bool _restoringRules = false;
   Map<String, dynamic> _diag = {
     'running': false,
@@ -736,6 +779,23 @@ class _SettingsWidgetState extends State<Settings> {
             onTap:
                 _restoringRules ? null : () => _handleRestoreFactoryRules(isZh),
             trailing: _restoringRules
+                ? const SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
+                : const Icon(Icons.chevron_right_rounded),
+          ),
+          CustomListTile(
+            icon: Icons.system_update_rounded,
+            title: isZh ? '检查更新' : 'Check for updates',
+            subtitle: _checkingUpdate
+                ? (isZh ? '正在检查…' : 'Checking…')
+                : (isZh
+                    ? '当前版本 v$kAppVersion'
+                    : 'Current version v$kAppVersion'),
+            onTap: _checkingUpdate ? null : () => _handleCheckUpdate(isZh),
+            trailing: _checkingUpdate
                 ? const SizedBox(
                     width: 20,
                     height: 20,
