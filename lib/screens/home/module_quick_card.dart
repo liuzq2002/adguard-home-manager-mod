@@ -499,6 +499,15 @@ class _FalsePositiveAssistantModalState
   }
 
 
+
+  String _formatRelativeTime(DateTime time) {
+    final diff = DateTime.now().difference(time);
+    if (diff.inSeconds < 60) return '${diff.inSeconds}秒前';
+    if (diff.inMinutes < 60) return '${diff.inMinutes}分钟前';
+    if (diff.inHours < 24) return '${diff.inHours}小时前';
+    return '${time.month}/${time.day} ${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
+  }
+
   Future<void> _unblockDomain(String domain) async {
     if (_unblockingInProgress.contains(domain) ||
         _unblockedDomains.contains(domain)) {
