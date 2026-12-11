@@ -43,8 +43,6 @@ class ApiClientV2 {
             'stats': jsonDecode(statsBody),
             'status': jsonDecode(statusBody),
             'filtering': jsonDecode(filteringBody),
-            'safeBrowsingEnabled': null,
-            'parentalControlEnabled': null,
           };
           return ServerStatus.fromJson(mappedData);
         });
@@ -64,14 +62,6 @@ class ApiClientV2 {
       body: {'enabled': enable},
     );
     return ApiResponse(successful: result.successful);
-  }
-
-  Future<ApiResponse> updateSafeBrowsing({required bool enable}) async {
-    return const ApiResponse(successful: true);
-  }
-
-  Future<ApiResponse> updateParentalControl({required bool enable}) async {
-    return const ApiResponse(successful: true);
   }
 
   Future<ApiResponse> updateGeneralProtection({
