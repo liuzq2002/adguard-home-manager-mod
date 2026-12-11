@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
@@ -8,6 +9,10 @@ const String kAppVersion = '2.24.4';
 
 const String _releaseApi =
     'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
+
+/// 后台检查到的新版本，null 表示没有更新。
+final ValueNotifier<UpdateInfo?> availableUpdate =
+    ValueNotifier<UpdateInfo?>(null);
 
 class UpdateInfo {
   final String latest;
