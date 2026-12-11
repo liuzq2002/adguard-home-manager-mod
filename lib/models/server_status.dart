@@ -13,8 +13,6 @@ class ServerStatus {
   DateTime? disabledUntil;
   bool generalEnabled;
   bool filteringEnabled;
-  bool safeBrowsingEnabled;
-  bool parentalControlEnabled;
   final String serverVersion;
   bool dhcpAvailable;
 
@@ -25,8 +23,6 @@ class ServerStatus {
     this.disabledUntil,
     required this.generalEnabled,
     required this.filteringEnabled,
-    required this.safeBrowsingEnabled,
-    required this.parentalControlEnabled,
     required this.serverVersion,
     required this.dhcpAvailable,
   });
@@ -44,12 +40,6 @@ class ServerStatus {
             : null,
         filteringStatus: FilteringStatus.fromJson(json['filtering']),
         filteringEnabled: json['filtering']['enabled'] ?? false,
-        safeBrowsingEnabled: json['safeBrowsingEnabled'] != null
-            ? json['safeBrowsingEnabled']['enabled'] ?? false
-            : false,
-        parentalControlEnabled: json['parentalControlEnabled'] != null
-            ? json['parentalControlEnabled']['enabled'] ?? false
-            : false,
         serverVersion: json['status']['version'],
         dhcpAvailable: json['status']['dhcp_available'] ?? false,
       );
