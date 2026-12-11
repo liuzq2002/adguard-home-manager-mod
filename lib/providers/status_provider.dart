@@ -54,6 +54,27 @@ class StatusProvider with ChangeNotifier {
     return _currentDeadline;
   }
 
+  /// 上一次通知时的关键字段快照，用来跳过内容没变的重建
+  String? _lastStatusSignature;
+
+  String _signatureOf(ServerStatus data) {
+    final stats = data.stats;
+    return [
+      stats.numDnsQueries,
+      stats.numBlockedFiltering,
+      stats.numReplacedSafebrowsing,
+      stats.numReplacedParental,
+      data.timeGeneralDisabled,
+      data.disabledUntil?.millisecondsSinceEpoch,
+      data.generalEnabled,
+      data.filteringEnabled,
+      data.safeBrowsingEnabled,
+      data.parentalControlEnabled,
+      data.serverVersion,
+      data.dhcpAvailable,
+    ].join('|');
+  }
+
   void setServerStatusData({
     required ServerStatus data,
   }) {
@@ -63,6 +84,12 @@ class StatusProvider with ChangeNotifier {
         data.disabledUntil != null) {
       startCountdown(data.disabledUntil!);
     }
+    // 轮询每秒都会进来，字段没变化就不通知，避免整页无意义重建
+    final signature = _signatureOf(data);
+    if (signature == _lastStatusSignature) {
+      return;
+    }
+    _lastStatusSignature = signature;
     notifyListeners();
   }
 
