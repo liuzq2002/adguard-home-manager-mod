@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:adguard_home_manager/l10n/app_localizations.dart';
 
-
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 
 Map<String, dynamic> getFilteredStatus(BuildContext context, AppConfigProvider appConfigProvider, String filterKey, bool isRow) {
@@ -54,48 +53,12 @@ Map<String, dynamic> getFilteredStatus(BuildContext context, AppConfigProvider a
         'icon': Icons.gpp_bad_rounded,
       };
 
-    case 'FilteredSafeBrowsing':
-      return {
-        'filtered': true,
-        'label': isRow == true
-          ? AppLocalizations.of(context)!.blockedSafeBrowsingRow
-          : AppLocalizations.of(context)!.blockedSafeBrowsing,
-        'color': appConfigProvider.useThemeColorForStatus == true
-          ? Colors.grey
-          : Colors.red,
-        'icon': Icons.gpp_bad_rounded,
-      };
-
-    case 'FilteredParental':
-      return {
-        'filtered': true,
-        'label': isRow == true
-          ? AppLocalizations.of(context)!.blockedBlacklistRow
-          : AppLocalizations.of(context)!.blockedBlacklist,
-        'color': appConfigProvider.useThemeColorForStatus == true
-          ? Colors.grey
-          : Colors.red,
-        'icon': Icons.gpp_bad_rounded,
-      };
-
     case 'FilteredInvalid':
       return {
         'filtered': true,
         'label': isRow == true
           ? AppLocalizations.of(context)!.blockedInvalidRow
           : AppLocalizations.of(context)!.blockedInvalid,
-        'color': appConfigProvider.useThemeColorForStatus == true
-          ? Colors.grey
-          : Colors.red,
-        'icon': Icons.gpp_bad_rounded,
-      };
-
-    case 'FilteredSafeSearch':
-      return {
-        'filtered': true,
-        'label': isRow == true 
-          ? AppLocalizations.of(context)!.blockedSafeSearchRow
-          : AppLocalizations.of(context)!.blockedSafeSearch,
         'color': appConfigProvider.useThemeColorForStatus == true
           ? Colors.grey
           : Colors.red,
@@ -172,16 +135,7 @@ bool isDomainBlocked(String filterKey) {
     case 'FilteredBlackList':
       return true;
 
-    case 'FilteredSafeBrowsing':
-      return true;
-
-    case 'FilteredParental':
-      return true;
-
     case 'FilteredInvalid':
-      return true;
-
-    case 'FilteredSafeSearch':
       return true;
 
     case 'FilteredBlockedService':
