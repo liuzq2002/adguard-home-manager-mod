@@ -32,6 +32,8 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
       Localizations.localeOf(context).languageCode.toLowerCase() == 'zh';
   final service = UpdateService();
   var switchValue = await service.isCheckEnabled();
+  // AlertDialog 的 content 在固有宽度下会被压窄，这里直接按屏幕宽度给足
+  final contentWidth = MediaQuery.sizeOf(context).width - 104;
 
   if (!context.mounted) return;
 
@@ -40,8 +42,9 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) => glassAlertDialog(
         title: Text(isZh ? '发现新版本' : 'Update available'),
+        contentPadding: const EdgeInsets.fromLTRB(20, 12, 20, 4),
         content: SizedBox(
-          width: double.maxFinite,
+          width: contentWidth,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
