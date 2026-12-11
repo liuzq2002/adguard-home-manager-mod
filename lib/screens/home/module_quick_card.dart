@@ -300,9 +300,6 @@ class _FalsePositiveAssistantModalState
   List<_DiagnosedDomainItem> _webDomains = [];
 
   // 应用搜索（保留给「最近拦截」的搜索联想）
-  String _appSearchQuery = '';
-  final TextEditingController _appSearchController = TextEditingController();
-
   // 通用放行状态
   final Set<String> _unblockedDomains = {};
   final Set<String> _unblockingInProgress = {};
@@ -322,7 +319,6 @@ class _FalsePositiveAssistantModalState
     _searchDebounce?.cancel();
     _searchController.dispose();
     _urlController.dispose();
-    _appSearchController.dispose();
     super.dispose();
   }
 
