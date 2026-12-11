@@ -3,15 +3,25 @@ import 'package:flutter/material.dart';
 import 'package:adguard_home_manager/services/update_service.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
+/// 把 Release 正文转成纯文本，只保留最新版本那一段。
 String _plainNotes(String raw) {
-  final lines = raw.split('\n');
+  var text = raw.trim();
+
+  final matches = RegExp(r'##\s*正式版').allMatches(text).toList();
+  if (matches.isNotEmpty) {
+    final start = matches.first.start;
+    final end = matches.length > 1 ? matches[1].start : text.length;
+    text = text.substring(start, end);
+  } else if (text.length > 800) {
+    text = '${text.substring(0, 800)}…';
+  }
+
   final out = <String>[];
-  for (final line in lines) {
-    var text = line.trimRight();
-    // 去掉 Markdown 标记，弹窗里只显示纯文本
-    text = text.replaceFirst(RegExp(r'^#+\s*'), '');
-    text = text.replaceFirst(RegExp(r'^[-*]\s*'), '· ');
-    out.add(text);
+  for (final line in text.split('\n')) {
+    var value = line.trimRight();
+    value = value.replaceFirst(RegExp(r'^#+\s*'), '');
+    value = value.replaceFirst(RegExp(r'^[-*]\s*'), '· ');
+    out.add(value);
   }
   return out.join('\n').trim();
 }
@@ -21,7 +31,7 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
   final isZh =
       Localizations.localeOf(context).languageCode.toLowerCase() == 'zh';
   final service = UpdateService();
-  final prefsEnabled = await service.isCheckEnabled();
+  var switchValue = await service.isCheckEnabled();
 
   if (!context.mounted) return;
 
@@ -30,55 +40,58 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
     builder: (ctx) => StatefulBuilder(
       builder: (ctx, setLocal) => glassAlertDialog(
         title: Text(isZh ? '发现新版本' : 'Update available'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              isZh
-                  ? 'v${info.latest}（当前 v$kAppVersion）'
-                  : 'v${info.latest} (current v$kAppVersion)',
-              style: const TextStyle(fontSize: 16, height: 1.4),
-            ),
-            if (info.notes.trim().isNotEmpty) ...[
-              const SizedBox(height: 12),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
               Text(
-                isZh ? '更新日志' : 'Changelog',
-                style: const TextStyle(
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
-                ),
+                isZh
+                    ? 'v${info.latest}（当前 v$kAppVersion）'
+                    : 'v${info.latest} (current v$kAppVersion)',
+                style: const TextStyle(fontSize: 16, height: 1.4),
               ),
-              const SizedBox(height: 6),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 260),
-                child: SingleChildScrollView(
-                  child: Text(
-                    _plainNotes(info.notes),
-                    style: const TextStyle(fontSize: 14.5, height: 1.65),
+              if (info.notes.trim().isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Text(
+                  isZh ? '更新日志' : 'Changelog',
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 10),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    isZh ? '启动时自动检测更新' : 'Auto-check on launch',
-                    style: const TextStyle(fontSize: 14),
+                const SizedBox(height: 6),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxHeight: 240),
+                  child: SingleChildScrollView(
+                    child: Text(
+                      _plainNotes(info.notes),
+                      style: const TextStyle(fontSize: 14, height: 1.6),
+                    ),
                   ),
-                ),
-                Switch(
-                  value: prefsEnabled,
-                  onChanged: (value) async {
-                    await service.setCheckEnabled(value);
-                    setLocal(() {});
-                  },
                 ),
               ],
-            ),
-          ],
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      isZh ? '启动时自动检测更新' : 'Auto-check on launch',
+                      style: const TextStyle(fontSize: 14),
+                    ),
+                  ),
+                  Switch(
+                    value: switchValue,
+                    onChanged: (value) async {
+                      switchValue = value;
+                      await service.setCheckEnabled(value);
+                      setLocal(() {});
+                    },
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
         actions: [
