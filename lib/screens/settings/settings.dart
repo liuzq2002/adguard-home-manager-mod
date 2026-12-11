@@ -50,7 +50,6 @@ class _SettingsWidgetState extends State<Settings> {
     if (!mounted) return;
     setState(() => _checkingUpdate = false);
 
-    final service = UpdateService();
     if (info == null) {
       showGlassDialogBox(
         context: context,
@@ -73,6 +72,5 @@ class _SettingsWidgetState extends State<Settings> {
       return;
     }
     await showUpdateDialog(context, info);
-    service.openUrl('');
   }
 }
