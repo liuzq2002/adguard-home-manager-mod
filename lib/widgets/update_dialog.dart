@@ -3,6 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:adguard_home_manager/services/update_service.dart';
 import 'package:adguard_home_manager/widgets/glass_dialog.dart';
 
+String _plainNotes(String raw) {
+  final lines = raw.split('\n');
+  final out = <String>[];
+  for (final line in lines) {
+    var text = line.trimRight();
+    // 去掉 Markdown 标记，弹窗里只显示纯文本
+    text = text.replaceFirst(RegExp(r'^#+\s*'), '');
+    text = text.replaceFirst(RegExp(r'^[-*]\s*'), '· ');
+    out.add(text);
+  }
+  return out.join('\n').trim();
+}
+
 /// 更新提示弹窗：版本说明 + 更新日志 + 自动检测开关。
 Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
   final isZh =
@@ -25,24 +38,24 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
               isZh
                   ? 'v${info.latest}（当前 v$kAppVersion）'
                   : 'v${info.latest} (current v$kAppVersion)',
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 15, height: 1.4),
             ),
             if (info.notes.trim().isNotEmpty) ...[
               const SizedBox(height: 12),
               Text(
                 isZh ? '更新日志' : 'Changelog',
                 style: const TextStyle(
-                  fontSize: 12,
+                  fontSize: 13.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               const SizedBox(height: 6),
               ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 200),
+                constraints: const BoxConstraints(maxHeight: 260),
                 child: SingleChildScrollView(
                   child: Text(
-                    info.notes.trim(),
-                    style: const TextStyle(fontSize: 12, height: 1.45),
+                    _plainNotes(info.notes),
+                    style: const TextStyle(fontSize: 13.5, height: 1.6),
                   ),
                 ),
               ),
@@ -53,7 +66,7 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
                 Expanded(
                   child: Text(
                     isZh ? '启动时自动检测更新' : 'Auto-check on launch',
-                    style: const TextStyle(fontSize: 12.5),
+                    style: const TextStyle(fontSize: 14),
                   ),
                 ),
                 Switch(
