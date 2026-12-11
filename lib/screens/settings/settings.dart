@@ -35,6 +35,21 @@ class _SettingsWidgetState extends State<Settings> {
   bool _diagLoading = true;
   bool _cleaningAdCache = false;
   bool _checkingUpdate = false;
+  bool _updateCheckEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    UpdateService().isCheckEnabled().then((enabled) {
+      if (!mounted) return;
+      setState(() => _updateCheckEnabled = enabled);
+    });
+  }
+
+  Future<void> _setUpdateCheckEnabled(bool enabled) async {
+    setState(() => _updateCheckEnabled = enabled);
+    await UpdateService().setCheckEnabled(enabled);
+  }
 
   Future<void> _handleCheckUpdate(bool isZh) async {
     if (_checkingUpdate) return;
@@ -820,9 +835,19 @@ class _SettingsWidgetState extends State<Settings> {
                   )
                 : const Icon(Icons.chevron_right_rounded),
           ),
+          CustomSwitchListTile(
+            leadingIcon: Icons.system_update_rounded,
+            title: isZh ? '检查更新' : 'Check for updates',
+            subtitle: isZh
+                ? '启动时自动检查是否有新版本'
+                : 'Check for new versions on launch',
+            value: _updateCheckEnabled,
+            onChanged: _setUpdateCheckEnabled,
+          ),
+          if (_updateCheckEnabled)
           CustomListTile(
             icon: Icons.system_update_rounded,
-            title: isZh ? '检查更新' : 'Check for updates',
+            title: isZh ? '立即检查' : 'Check now',
             subtitle: _checkingUpdate
                 ? (isZh ? '正在检查…' : 'Checking…')
                 : (isZh
