@@ -93,7 +93,7 @@ class UpdateService {
         info: UpdateInfo(
           latest: tag,
           url: data['url'] as String? ?? '',
-          notes: '',
+          notes: data['notes'] as String? ?? '',
         ),
       );
     } catch (_) {
