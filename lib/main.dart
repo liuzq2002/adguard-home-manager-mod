@@ -163,7 +163,8 @@ class Main extends StatelessWidget {
       Future<void>.delayed(const Duration(seconds: 3), () async {
         final service = UpdateService();
         if (!await service.isCheckEnabled()) return;
-        final info = await service.checkForUpdate();
+        final result = await service.checkForUpdate();
+        final info = result.info;
         if (info == null) return;
         final ignored = await service.ignoredVersion();
         if (info.latest == ignored) return;
