@@ -6,8 +6,8 @@ import 'package:http/http.dart' as http;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 当前应用版本，发布时与 pubspec 的 version 保持一致。
-const String kAppVersion = '2.24.3';
+/// 当前应用版本的缓存值，从安装包读取，不硬编码。
+String kAppVersion = '';
 
 const String _releaseApi =
     'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
