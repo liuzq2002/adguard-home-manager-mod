@@ -46,6 +46,7 @@ class _LayoutState extends State<Layout> {
       await showUpdateDialog(context, info);
     });
   }
+
   List<Widget> _pages = const [];
 
   bool _warmedUp = false;
@@ -59,8 +60,10 @@ class _LayoutState extends State<Layout> {
       if (!mounted) return;
       try {
         Provider.of<LogsProvider>(context, listen: false).fetchLogs();
-        Provider.of<FilteringProvider>(context, listen: false)
-            .fetchFilters(showLoading: false);
+        Provider.of<FilteringProvider>(
+          context,
+          listen: false,
+        ).fetchFilters(showLoading: false);
       } catch (_) {
         // 未登录/无服务器时忽略
       }
@@ -74,39 +77,62 @@ class _LayoutState extends State<Layout> {
   }
 
   void _ensureController(int index) {
-    if (_pageController == null) {
+    final controller = _pageController;
+    if (controller == null) {
       _pageController = PageController(initialPage: index);
       _index = index;
       return;
     }
-    if (_index != index) {
-      _index = index;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        final controller = _pageController;
-        if (controller != null && controller.hasClients) {
-          controller.animateToPage(
-            index,
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeInOut,
-          );
-        }
-      });
-    }
-  }
+    if (_index == index) return;
 
-  void _select(int index) {
-    final appConfigProvider =
-        Provider.of<AppConfigProvider>(context, listen: false);
-    appConfigProvider.setSelectedScreen(index);
     _index = index;
-    final controller = _pageController;
-    if (controller != null && controller.hasClients) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          controller != _pageController ||
+          _index != index ||
+          !controller.hasClients) {
+        return;
+      }
       controller.animateToPage(
         index,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
       );
+    });
+  }
+
+  bool _onPageScrollEnd(ScrollEndNotification notification) {
+    final metrics = notification.metrics;
+    final controller = _pageController;
+    if (notification.depth != 0 ||
+        metrics is! PageMetrics ||
+        metrics.outOfRange ||
+        controller == null) {
+      return false;
     }
+
+    final position = metrics.page;
+    if (position == null) return false;
+    final page = position.round();
+    if (page == _index || (position - page).abs() > 0.001) return false;
+
+    final config = context.read<AppConfigProvider>();
+    final requestedPage = config.selectedScreen;
+    // Scroll notifications can be dispatched during layout.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted ||
+          controller != _pageController ||
+          !controller.hasClients ||
+          controller.position.isScrollingNotifier.value ||
+          controller.page?.round() != page ||
+          config.selectedScreen != requestedPage) {
+        return;
+      }
+      _index = page;
+      config.setSelectedScreen(page);
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+    return false;
   }
 
   @override
@@ -115,8 +141,7 @@ class _LayoutState extends State<Layout> {
     final selectedScreen = context.select<AppConfigProvider, int>(
       (provider) => provider.selectedScreen,
     );
-    final appConfigProvider =
-        Provider.of<AppConfigProvider>(context, listen: false);
+    final appConfigProvider = context.read<AppConfigProvider>();
     final l10n = AppLocalizations.of(context)!;
 
     final screens = serversProvider.selectedServer != null &&
@@ -129,20 +154,19 @@ class _LayoutState extends State<Layout> {
       _pageController?.dispose();
       _pageController = null;
       _pages = [
-        for (final screen in screens)
-          _KeepAlivePage(child: RepaintBoundary(child: screen.child)),
+        for (final screen in screens) _KeepAlivePage(child: screen.child),
       ];
     }
 
-    final currentIndex =
-        selectedScreen < screens.length ? selectedScreen : 0;
+    final currentIndex = selectedScreen < screens.length ? selectedScreen : 0;
     _ensureController(currentIndex);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _warmUpOtherTabs());
+    if (!_warmedUp) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _warmUpOtherTabs());
+    }
 
     final mediaQuery = MediaQuery.of(context);
-    final bottomInset = mediaQuery.padding.bottom +
-        GlassNavBar.height +
-        GlassNavBar.margin * 2;
+    final bottomInset =
+        mediaQuery.padding.bottom + GlassNavBar.height + GlassNavBar.margin * 2;
 
     return OverlayStyle(
       child: BackdropGroup(
@@ -153,15 +177,15 @@ class _LayoutState extends State<Layout> {
             data: mediaQuery.copyWith(
               padding: mediaQuery.padding.copyWith(bottom: bottomInset),
             ),
-            child: PageView(
-              controller: _pageController,
-              // 与过滤器内部 TabBarView 完全一致的滑动物理
-              allowImplicitScrolling: true,
-              onPageChanged: (index) {
-                _index = index;
-                appConfigProvider.setSelectedScreen(index);
-              },
-              children: _pages,
+            child: NotificationListener<ScrollEndNotification>(
+              onNotification: _onPageScrollEnd,
+              child: PageView(
+                key: ObjectKey(_pageController),
+                controller: _pageController,
+                physics: const BouncingScrollPhysics(),
+                allowImplicitScrolling: true,
+                children: _pages,
+              ),
             ),
           ),
           bottomNavigationBar: RepaintBoundary(
@@ -172,7 +196,7 @@ class _LayoutState extends State<Layout> {
                     icon: entry.value.icon,
                     label: _label(entry.value.name, l10n),
                     selected: currentIndex == entry.key,
-                    onTap: () => _select(entry.key),
+                    onTap: () => appConfigProvider.setSelectedScreen(entry.key),
                   ),
               ],
             ),

@@ -12,7 +12,6 @@ import 'package:adguard_home_manager/widgets/layout.dart';
 import 'package:adguard_home_manager/widgets/miuix_theme_scope.dart';
 import 'package:adguard_home_manager/widgets/wallpaper_background.dart';
 
-import 'package:adguard_home_manager/services/update_service.dart';
 import 'package:adguard_home_manager/providers/logs_provider.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/providers/dns_provider.dart';
@@ -24,9 +23,19 @@ import 'package:adguard_home_manager/config/globals.dart';
 import 'package:adguard_home_manager/config/theme.dart';
 
 import 'package:adguard_home_manager/services/module_config_service.dart';
-/// 去掉 Android 滚动到边缘时的拉伸/发光提示。
-class NoEdgeGlowScrollBehavior extends MaterialScrollBehavior {
-  const NoEdgeGlowScrollBehavior();
+
+class ManagerScrollBehavior extends MaterialScrollBehavior {
+  const ManagerScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    final platformPhysics = super.getScrollPhysics(context);
+    final widget = context.widget;
+    if (widget is Scrollable && widget.axis == Axis.vertical) {
+      return const BouncingScrollPhysics().applyTo(platformPhysics);
+    }
+    return platformPhysics;
+  }
 
   @override
   Widget buildOverscrollIndicator(
@@ -112,8 +121,10 @@ class Main extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final appConfigProvider = Provider.of<AppConfigProvider>(context);
-    final themeMode = appConfigProvider.selectedTheme;
+    final (themeMode, wallpaperMode, locale) = context.select(
+      (AppConfigProvider config) =>
+          (config.selectedTheme, config.wallpaperMode, config.selectedLocale),
+    );
     final brightness = switch (themeMode) {
       ThemeMode.light => Brightness.light,
       ThemeMode.dark => Brightness.dark,
@@ -130,14 +141,14 @@ class Main extends StatelessWidget {
         final darkTheme = miuixThemeData(darkColors, Brightness.dark);
         return MaterialApp(
         title: 'AdGuard Home Manager',
-        theme: appConfigProvider.wallpaperMode != 'none'
+        theme: wallpaperMode != 'none'
             ? lightTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
             : lightTheme,
-        darkTheme: appConfigProvider.wallpaperMode != 'none'
+        darkTheme: wallpaperMode != 'none'
             ? darkTheme.copyWith(scaffoldBackgroundColor: Colors.transparent)
             : darkTheme,
         themeMode: themeMode,
-        locale: appConfigProvider.selectedLocale,
+        locale: locale,
         debugShowCheckedModeBanner: false,
         localizationsDelegates: const [
           GlobalMaterialLocalizations.delegate,
@@ -151,7 +162,7 @@ class Main extends StatelessWidget {
         ],
         scaffoldMessengerKey: scaffoldMessengerKey,
         navigatorKey: globalNavigatorKey,
-        scrollBehavior: const NoEdgeGlowScrollBehavior(),
+        scrollBehavior: const ManagerScrollBehavior(),
         builder: (context, child) => WallpaperBackground(
           child: child ?? const SizedBox.shrink(),
         ),

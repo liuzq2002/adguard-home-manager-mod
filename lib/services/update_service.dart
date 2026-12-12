@@ -5,8 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// 当前应用版本，发布时与 pubspec 的 version 保持一致。
-const String kAppVersion = '2.24.3';
+/// Flutter injects the actual build name, including --build-name overrides.
+const String kAppVersion = appBuildName ?? '—';
 
 const String _releaseApi =
     'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
@@ -57,10 +57,15 @@ class UpdateService {
         },
       ).timeout(const Duration(seconds: 10));
       if (response.statusCode == 200) {
-        final data = jsonDecode(response.body) as Map<String, dynamic>;
-        final tag = (data['tag_name'] as String? ?? '').replaceFirst('v', '');
-        if (tag.isEmpty) return UpdateCheckResult.failure;
-        if (!_isNewer(tag, kAppVersion)) return UpdateCheckResult.noUpdate;
+        final data =
+            jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+        final tag = (data['tag_name'] as String? ?? '')
+            .trim()
+            .replaceFirst(RegExp(r'^[vV]'), '');
+        if (!_stableTag.hasMatch(tag)) return UpdateCheckResult.failure;
+        if (!isNewerRelease(tag, kAppVersion)) {
+          return UpdateCheckResult.noUpdate;
+        }
         return UpdateCheckResult(
           info: UpdateInfo(
             latest: tag,
@@ -85,10 +90,13 @@ class UpdateService {
       ).timeout(const Duration(seconds: 8));
       if (response.statusCode != 200) return UpdateCheckResult.failure;
 
-      final data = jsonDecode(response.body) as Map<String, dynamic>;
-      final tag = (data['version'] as String? ?? '').replaceFirst('v', '');
-      if (tag.isEmpty) return UpdateCheckResult.failure;
-      if (!_isNewer(tag, kAppVersion)) return UpdateCheckResult.noUpdate;
+      final data =
+          jsonDecode(utf8.decode(response.bodyBytes)) as Map<String, dynamic>;
+      final tag = (data['version'] as String? ?? '')
+          .trim()
+          .replaceFirst(RegExp(r'^[vV]'), '');
+      if (!_stableTag.hasMatch(tag)) return UpdateCheckResult.failure;
+      if (!isNewerRelease(tag, kAppVersion)) return UpdateCheckResult.noUpdate;
       return UpdateCheckResult(
         info: UpdateInfo(
           latest: tag,
@@ -138,23 +146,22 @@ class UpdateService {
     }
   }
 
-  bool _isNewer(String remote, String local) {
-    List<int> parts(String v) => v
-        .split('+')
-        .first
-        .split('.')
-        .map((e) => int.tryParse(e.replaceAll(RegExp(r'[^0-9]'), '')) ?? 0)
-        .toList();
+  static final _stableTag = RegExp(r'^\d+\.\d+\.\d+(?:\+[\w.-]+)?$');
 
-    final r = parts(remote);
-    final l = parts(local);
-    final len = r.length > l.length ? r.length : l.length;
-    for (var i = 0; i < len; i++) {
-      final rv = i < r.length ? r[i] : 0;
-      final lv = i < l.length ? l[i] : 0;
-      if (rv > lv) return true;
-      if (rv < lv) return false;
+  // Both feeds publish stable releases only. A stable release supersedes
+  // a beta with the same core version, regardless of its build number.
+  static bool isNewerRelease(String remote, String local) {
+    if (!_stableTag.hasMatch(remote)) return false;
+    final installed = local.split('+').first;
+    final current = installed.split('-').first.split('.');
+    final latest = remote.split('+').first.split('.');
+    if (current.length != 3) return false;
+    for (var i = 0; i < 3; i++) {
+      final a = int.tryParse(latest[i]);
+      final b = int.tryParse(current[i]);
+      if (a == null || b == null) return false;
+      if (a != b) return a > b;
     }
-    return false;
+    return installed.contains('-');
   }
 }

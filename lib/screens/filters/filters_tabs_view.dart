@@ -8,6 +8,7 @@ import 'package:adguard_home_manager/screens/filters/filters_list.dart';
 import 'package:adguard_home_manager/functions/desktop_mode.dart';
 import 'package:adguard_home_manager/providers/filtering_provider.dart';
 import 'package:adguard_home_manager/constants/enums.dart';
+import 'package:adguard_home_manager/config/app_screens.dart';
 import 'package:adguard_home_manager/models/filtering.dart';
 import 'package:adguard_home_manager/providers/app_config_provider.dart';
 import 'package:adguard_home_manager/widgets/glass_app_bar.dart';
@@ -34,6 +35,7 @@ class FiltersTabsView extends StatefulWidget {
 class _FiltersTabsViewState extends State<FiltersTabsView>
     with SingleTickerProviderStateMixin {
   late final TabController tabController;
+  double _edgePull = 0;
 
   void _onTabChanged() {
     if (!tabController.indexIsChanging) {
@@ -117,77 +119,81 @@ class _FiltersTabsViewState extends State<FiltersTabsView>
           ],
         ),
       ),
-      body: NotificationListener<OverscrollNotification>(
-        onNotification: _handleOverscroll,
+      body: NotificationListener<ScrollNotification>(
+        onNotification: _handleTabScroll,
         child: TabBarView(
-        controller: tabController,
-        children: [
-          FiltersList(
-            key: const PageStorageKey<String>('filters_blacklist_tab'),
-            loadStatus: filteringProvider.loadStatus,
-            type: 'blacklist',
-            data: filteringProvider.loadStatus == LoadStatus.loaded
-                ? filteringProvider.filtering!.filters
-                : const [],
-            onOpenDetailsScreen: widget.onOpenDetailsModal,
-          ),
-          CustomRulesList(
-            key: const PageStorageKey<String>('filters_custom_rules_tab'),
-            loadStatus: filteringProvider.loadStatus,
-            data: filteringProvider.loadStatus == LoadStatus.loaded
-                ? filteringProvider.filtering!.userRules
-                : const [],
-            precomputedRules: filteringProvider.loadStatus == LoadStatus.loaded
-                ? filteringProvider.filtering!.precomputedCustomRules
-                : PrecomputedCustomRules.empty,
-            onRemoveCustomRule: widget.onRemoveCustomRule,
-          ),
-          FiltersList(
-            key: const PageStorageKey<String>('filters_whitelist_tab'),
-            loadStatus: filteringProvider.loadStatus,
-            type: 'whitelist',
-            data: filteringProvider.loadStatus == LoadStatus.loaded
-                ? filteringProvider.filtering!.whitelistFilters
-                : const [],
-            onOpenDetailsScreen: widget.onOpenDetailsModal,
-          ),
-        ],
+          controller: tabController,
+          physics: const BouncingScrollPhysics(),
+          children: [
+            FiltersList(
+              key: const PageStorageKey<String>('filters_blacklist_tab'),
+              loadStatus: filteringProvider.loadStatus,
+              type: 'blacklist',
+              data: filteringProvider.loadStatus == LoadStatus.loaded
+                  ? filteringProvider.filtering!.filters
+                  : const [],
+              onOpenDetailsScreen: widget.onOpenDetailsModal,
+            ),
+            CustomRulesList(
+              key: const PageStorageKey<String>('filters_custom_rules_tab'),
+              loadStatus: filteringProvider.loadStatus,
+              data: filteringProvider.loadStatus == LoadStatus.loaded
+                  ? filteringProvider.filtering!.userRules
+                  : const [],
+              precomputedRules:
+                  filteringProvider.loadStatus == LoadStatus.loaded
+                      ? filteringProvider.filtering!.precomputedCustomRules
+                      : PrecomputedCustomRules.empty,
+              onRemoveCustomRule: widget.onRemoveCustomRule,
+            ),
+            FiltersList(
+              key: const PageStorageKey<String>('filters_whitelist_tab'),
+              loadStatus: filteringProvider.loadStatus,
+              type: 'whitelist',
+              data: filteringProvider.loadStatus == LoadStatus.loaded
+                  ? filteringProvider.filtering!.whitelistFilters
+                  : const [],
+              onOpenDetailsScreen: widget.onOpenDetailsModal,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  /// 内层标签滑到两端后，把横向手势交给外层页面切换。
-  DateTime _lastHandoff = DateTime.fromMillisecondsSinceEpoch(0);
-
-  bool _handleOverscroll(OverscrollNotification notification) {
-    final overscroll = notification.overscroll;
-    if (overscroll.abs() < 6) return false;
-    final now = DateTime.now();
-    if (now.difference(_lastHandoff).inMilliseconds < 420) return false;
-
-    final isFirstTab = tabController.index == 0;
-    final isLastTab = tabController.index == 2;
-    final direction = overscroll > 0 ? 1 : -1; // 向右拖 => 去下一页
-
-    if (direction > 0 && isLastTab) {
-      _lastHandoff = now;
-      _switchPage(1);
-      return true;
+  bool _handleTabScroll(ScrollNotification notification) {
+    if (notification.depth != 0 || notification.metrics is! PageMetrics) {
+      return false;
     }
-    if (direction < 0 && isFirstTab) {
-      _lastHandoff = now;
-      _switchPage(-1);
-      return true;
+
+    if (notification is ScrollStartNotification) {
+      _edgePull = 0;
+    } else if (notification is ScrollUpdateNotification &&
+        notification.dragDetails != null) {
+      final metrics = notification.metrics;
+      _edgePull = metrics.pixels -
+          metrics.pixels.clamp(
+            metrics.minScrollExtent,
+            metrics.maxScrollExtent,
+          );
+    } else if (notification is ScrollEndNotification) {
+      final edgePull = _edgePull;
+      _edgePull = 0;
+      // Small pulls only bounce. A longer pull switches to the adjacent page.
+      if (!notification.metrics.outOfRange && edgePull.abs() >= 24) {
+        final filtersIndex = screensServerConnected.indexWhere(
+          (screen) => screen.name == 'filters',
+        );
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          final config = widget.appConfigProvider;
+          if (config.selectedScreen == filtersIndex) {
+            config.setSelectedScreen(filtersIndex + edgePull.sign.toInt());
+          }
+        });
+        WidgetsBinding.instance.ensureVisualUpdate();
+      }
     }
     return false;
-  }
-
-  void _switchPage(int delta) {
-    final provider = widget.appConfigProvider;
-    final target = (provider.selectedScreen + delta).clamp(0, 3);
-    if (target != provider.selectedScreen) {
-      provider.setSelectedScreen(target);
-    }
   }
 }

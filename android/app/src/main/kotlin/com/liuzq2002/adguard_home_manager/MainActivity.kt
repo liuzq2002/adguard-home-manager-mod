@@ -16,6 +16,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import android.app.WallpaperManager
 import android.graphics.drawable.BitmapDrawable
@@ -28,6 +29,8 @@ class MainActivity: FlutterActivity() {
     private val localNetworkChannelName = "com.jgeek00.adguard_home_manager/local_network"
     private val wallpaperChannelName = "com.jgeek00.adguard_home_manager/wallpaper"
     private val installedAppsChannelName = "com.jgeek00.adguard_home_manager/installed_apps"
+    private var navLightChannel: EventChannel? = null
+    private var navLightTilt: NavLightTilt? = null
 
     // String literal on purpose: the constant only exists in API 37 SDK and
     // the project compiles with 36.
@@ -52,6 +55,13 @@ class MainActivity: FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        val tilt = NavLightTilt(this)
+        navLightTilt = tilt
+        navLightChannel = EventChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            "com.liuzq2002.adguard_home_manager/nav_light"
+        ).also { it.setStreamHandler(tilt) }
 
         MethodChannel(
             flutterEngine.dartExecutor.binaryMessenger,
@@ -251,6 +261,24 @@ class MainActivity: FlutterActivity() {
         ActivityCompat.requestPermissions(
             this, arrayOf(localNetworkPermission), localNetworkRequestCode
         )
+    }
+
+    override fun onResume() {
+        super.onResume()
+        navLightTilt?.resume()
+    }
+
+    override fun onPause() {
+        navLightTilt?.pause()
+        super.onPause()
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        navLightTilt?.pause()
+        navLightChannel?.setStreamHandler(null)
+        navLightTilt = null
+        navLightChannel = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 
     override fun onRequestPermissionsResult(
