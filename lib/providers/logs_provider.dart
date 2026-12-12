@@ -93,17 +93,19 @@ class LogsProvider with ChangeNotifier {
     }
 
     final rawStatus = responseStatus ?? _selectedResultStatus;
-    // SNI 过滤是本地筛的，接口只支持 all / blocked / processed 等
-    final resStatus =
-        (rawStatus == 'sni_blocked' || rawStatus == 'sni_processed')
-            ? 'all'
-            : rawStatus;
+    // 核心支持 reason 参数，SNI 记录可以直接在服务端筛出来
+    final sniReason = rawStatus == 'sni_blocked'
+        ? 'FilteredSNI'
+        : (rawStatus == 'sni_processed' ? 'NotFilteredSNI' : null);
+    // reason 与 response_status 互斥，SNI 筛选时只传 reason
+    final resStatus = sniReason != null ? null : rawStatus;
     final search = searchText ?? _searchText;
 
     final result = await _serversProvider!.apiClient2!.getLogs(
       count: maxRingBufferEntries,
       offset: 0,
       responseStatus: resStatus,
+      reason: sniReason,
       search: search,
     );
 
