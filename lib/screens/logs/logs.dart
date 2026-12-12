@@ -215,9 +215,6 @@ class _LogsState extends State<Logs> {
                   addAutomaticKeepAlives: false,
                   itemBuilder: (context, index) {
                     final log = items[index];
-                    if (log.question.name == null) {
-                      return const SizedBox.shrink();
-                    }
                     return LogTile(
                       key: ValueKey('${log.time.microsecondsSinceEpoch}_$index'),
                       log: log,
