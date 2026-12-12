@@ -396,10 +396,9 @@ class _GlassNavBarState extends State<GlassNavBar>
                               boxShadow: [
                                 BoxShadow(
                                   color: Colors.black
-                                      .withValues(alpha: dark ? 0.36 : 0.045),
-                                  blurRadius: 18,
-                                  spreadRadius: -5,
-                                  offset: const Offset(0, 7),
+                                      .withValues(alpha: dark ? 0.26 : 0.12),
+                                  blurRadius: 10,
+                                  blurStyle: BlurStyle.outer,
                                 ),
                               ],
                             ),
@@ -566,8 +565,26 @@ class _GlassLighting extends CustomPainter {
         ..addRect(base)
         ..addRRect(_capsule(drop)));
     }
-    _glint(canvas, base, angle - math.pi / 4, dark ? 0.85 : 0.66,
-        radiusFactor: 1.18, bloom: 1.5);
+    // A narrow inner bevel keeps the capsule readable on flat backgrounds.
+    canvas.drawRRect(
+      _capsule(base.deflate(0.5)),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: dark ? 0.31 : 0.92),
+            Colors.white.withValues(alpha: dark ? 0.13 : 0.50),
+            dark ? const Color(0x30FFFFFF) : const Color(0x160D1924),
+          ],
+          stops: const [0, 0.48, 1],
+        ).createShader(base),
+    );
+    final light = angle - math.pi / 4;
+    _glint(canvas, base, light, 0.75, radiusFactor: 1.35, bloom: 2);
+    _glint(canvas, base, light + math.pi, 0.30, radiusFactor: 1.2, bloom: 2);
     canvas.restore();
 
     if (drop.isEmpty) return;
@@ -640,7 +657,7 @@ class _GlassLighting extends CustomPainter {
       edge,
       Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.35
+        ..strokeWidth = rect == drop ? 1.35 : 1.0
         ..shader = glow,
     );
   }
