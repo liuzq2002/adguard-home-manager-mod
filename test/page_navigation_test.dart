@@ -27,15 +27,22 @@ class _OfflineApi extends ApiClientV2 {
   @override
   Future<ApiResponse> getFiltering() async => _response;
 
+  String? lastReason;
+  String? lastStatus;
+
   @override
   Future<ApiResponse> getLogs({
     int? count,
     int? offset,
     DateTime? olderThan,
     String? responseStatus,
+    String? reason,
     String? search,
-  }) async =>
-      _response;
+  }) async {
+    lastReason = reason;
+    lastStatus = responseStatus;
+    return _response;
+  }
 }
 
 Future<AppConfigProvider> _showLayout(
@@ -88,6 +95,20 @@ Future<TestGesture> _pullEdge(WidgetTester tester, double distance) async {
 }
 
 void main() {
+  test('SNI requests use reason instead of response_status', () async {
+    final servers = ServersProvider();
+    await servers.autoConnectModule('127.0.0.1:3000');
+    final api = _OfflineApi(server: servers.selectedServer!);
+    servers.setApiClient2(api);
+    final logs = LogsProvider()..update(servers);
+    await logs.fetchLogs(responseStatus: 'sni_blocked');
+    expect((api.lastReason, api.lastStatus), ('FilteredSNI', null));
+    await logs.fetchLogs(responseStatus: 'sni_processed');
+    expect((api.lastReason, api.lastStatus), ('NotFilteredSNI', null));
+    await logs.fetchLogs(responseStatus: 'blocked');
+    expect((api.lastReason, api.lastStatus), (null, 'blocked'));
+  });
+
   testWidgets('the glass drop follows the pointer before selecting on release',
       (tester) async {
     final config = await _showLayout(tester);

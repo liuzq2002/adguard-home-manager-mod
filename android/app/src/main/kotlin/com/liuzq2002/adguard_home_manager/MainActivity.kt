@@ -69,6 +69,14 @@ class MainActivity: FlutterActivity() {
         ).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getApplicationLocale" -> result.success(getApplicationLocale())
+                "getVersionName" -> {
+                    try {
+                        val info = packageManager.getPackageInfo(packageName, 0)
+                        result.success(info.versionName)
+                    } catch (e: Exception) {
+                        result.error("VERSION_FAILED", e.message, null)
+                    }
+                }
                 "openUrl" -> {
                     val url = call.argument<String>("url")
                     if (url.isNullOrEmpty()) {

@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Flutter injects the actual build name, including --build-name overrides.
-const String kAppVersion = appBuildName ?? '—';
+/// Prefer the installed package name's version, with Flutter build metadata as fallback.
+String? _installedVersion;
+String get kAppVersion => _installedVersion ?? appBuildName ?? '—';
 
 const String _releaseApi =
     'https://api.github.com/repos/liuzq2002/adguard-home-manager-mod/releases/latest';
@@ -19,11 +20,13 @@ final ValueNotifier<UpdateInfo?> availableUpdate =
 
 class UpdateInfo {
   final String latest;
+  final String current;
   final String url;
   final String notes;
 
   const UpdateInfo({
     required this.latest,
+    required this.current,
     required this.url,
     required this.notes,
   });
@@ -48,6 +51,7 @@ class UpdateService {
   /// 检查 GitHub 上是否有比当前更新的正式版。
   /// 接口限流或断网时返回 [UpdateCheckResult.failure]。
   Future<UpdateCheckResult> checkForUpdate() async {
+    await readCurrentVersion();
     try {
       final response = await http.get(
         Uri.parse(_releaseApi),
@@ -69,6 +73,7 @@ class UpdateService {
         return UpdateCheckResult(
           info: UpdateInfo(
             latest: tag,
+            current: kAppVersion,
             url: data['html_url'] as String? ?? '',
             notes: data['body'] as String? ?? '',
           ),
@@ -100,8 +105,9 @@ class UpdateService {
       return UpdateCheckResult(
         info: UpdateInfo(
           latest: tag,
+          current: kAppVersion,
           url: data['url'] as String? ?? '',
-          notes: '',
+          notes: data['notes'] as String? ?? '',
         ),
       );
     } catch (_) {
@@ -134,6 +140,20 @@ class UpdateService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_ignoreKey, version);
     availableUpdate.value = null;
+  }
+
+  /// 从安装包读取真实版本号，不硬编码。
+  Future<String> readCurrentVersion() async {
+    if (_installedVersion != null) return kAppVersion;
+    try {
+      final version = await _channel.invokeMethod<String>('getVersionName');
+      if (version != null && version.isNotEmpty) {
+        _installedVersion = version;
+      }
+    } catch (_) {
+      // 非 Android 环境或原生通道不可用时使用 Flutter 构建版本。
+    }
+    return kAppVersion;
   }
 
   /// 用系统浏览器打开链接。

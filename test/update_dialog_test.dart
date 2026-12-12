@@ -59,10 +59,12 @@ void main() {
           ctx,
           UpdateInfo(
               latest: '2.24.5',
+              current: '2.24.4',
               url: '',
               notes: '## 正式版 v2.24.5\n${'修复文字显示\n' * 40}'));
       await tester.pumpAndSettle();
       expect(find.text('最新版本 v2.24.5'), findsOneWidget);
+      expect(find.text('当前版本 v2.24.4'), findsOneWidget);
       expect(find.byType(Dialog), findsOneWidget);
       await tester.ensureVisible(find.text('稍后'));
       await tester.pumpAndSettle();

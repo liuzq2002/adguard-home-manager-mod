@@ -103,7 +103,7 @@ Future<void> showUpdateDialog(BuildContext context, UpdateInfo info) async {
           _updatePanel(ctx, zh ? '发现新版本' : 'Update available', [
         Text(zh ? '最新版本 v${info.latest}' : 'Latest version v${info.latest}',
             style: Theme.of(ctx).textTheme.titleMedium),
-        Text(zh ? '当前版本 v$kAppVersion' : 'Current version v$kAppVersion'),
+        Text(zh ? '当前版本 v${info.current}' : 'Current version v${info.current}'),
         if (notes.isNotEmpty) ...[
           const SizedBox(height: 16),
           Text(zh ? '更新日志' : 'Changelog',

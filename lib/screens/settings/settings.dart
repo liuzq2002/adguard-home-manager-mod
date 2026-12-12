@@ -67,6 +67,10 @@ class _SettingsWidgetState extends State<Settings> {
     super.initState();
     _loadProxyUrl();
     _loadDiagnostics();
+    final displayedVersion = kAppVersion;
+    UpdateService().readCurrentVersion().then((version) {
+      if (mounted && displayedVersion != version) setState(() {});
+    });
   }
 
   @override

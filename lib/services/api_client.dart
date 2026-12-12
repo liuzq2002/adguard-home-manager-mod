@@ -81,11 +81,12 @@ class ApiClientV2 {
     int? offset,
     DateTime? olderThan,
     String? responseStatus,
+    String? reason,
     String? search,
   }) async {
     final result = await HttpRequestClient.get(
       urlPath:
-          '/querylog?${count != null ? 'limit=$count' : ''}${offset != null ? '&offset=$offset' : ''}${olderThan != null ? '&older_than=${olderThan.toIso8601String()}' : ''}${responseStatus != null ? '&response_status=$responseStatus' : ''}${search != null ? '&search=$search' : ''}',
+          '/querylog?${count != null ? 'limit=$count' : ''}${offset != null ? '&offset=$offset' : ''}${olderThan != null ? '&older_than=${olderThan.toIso8601String()}' : ''}${responseStatus != null ? '&response_status=$responseStatus' : ''}${reason != null ? '&reason=$reason' : ''}${search != null ? '&search=$search' : ''}',
       server: server,
     );
     if (result.successful == true && result.body != null) {
