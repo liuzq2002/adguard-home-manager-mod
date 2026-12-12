@@ -395,7 +395,6 @@ class _CustomRulesListState extends State<CustomRulesList>
           ),
         ],
       ),
-      heightFabHidden: -180,
       fabVisibleListenable: _fabVisible,
     );
   }

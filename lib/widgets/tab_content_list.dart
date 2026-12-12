@@ -19,7 +19,6 @@ class CustomTabContentList extends StatelessWidget {
   final ValueListenable<bool>? fabVisibleListenable;
   final bool? noSliver;
   final EdgeInsets? listPadding;
-  final double? heightFabHidden;
   final ScrollController? scrollController;
   final Widget? headerWidget;
   final double? itemExtent;
@@ -39,7 +38,6 @@ class CustomTabContentList extends StatelessWidget {
     this.fabVisibleListenable,
     this.noSliver,
     this.listPadding,
-    this.heightFabHidden,
     this.scrollController,
     this.headerWidget,
     this.itemExtent,
@@ -52,15 +50,32 @@ class CustomTabContentList extends StatelessWidget {
       final double shownBottom = isNestedSliver
           ? (showingSnackbar ? 90 : 20)
           : (showingSnackbar ? 70 : 20);
-      final double hiddenBottom =
-          isNestedSliver ? (heightFabHidden ?? -90) : (heightFabHidden ?? -70);
-
-      return AnimatedPositioned(
-        duration: const Duration(milliseconds: 100),
-        curve: Curves.easeInOut,
-        bottom: visible ? shownBottom : hiddenBottom,
+      const duration = Duration(milliseconds: 100);
+      // Slide the entire measured group, including the navigation and system
+      // insets, so even the topmost button clears the bottom of the viewport.
+      return Positioned(
+        bottom: 0,
         right: 20,
-        child: isNestedSliver ? SafeArea(child: fab!) : fab!,
+        child: ClipRect(
+          child: IgnorePointer(
+            ignoring: !visible,
+            child: ExcludeSemantics(
+              excluding: !visible,
+              child: AnimatedSlide(
+                duration: duration,
+                curve: Curves.easeInOut,
+                offset: visible ? Offset.zero : const Offset(0, 1),
+                child: AnimatedPadding(
+                  duration: duration,
+                  curve: Curves.easeInOut,
+                  padding: EdgeInsets.only(bottom: shownBottom),
+                  child:
+                      isNestedSliver ? SafeArea(top: false, child: fab!) : fab!,
+                ),
+              ),
+            ),
+          ),
+        ),
       );
     }
 
